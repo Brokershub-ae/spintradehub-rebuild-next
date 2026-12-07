@@ -23,7 +23,7 @@ export default function HomeMarketplaceView() {
   };
 
   const offerBanners = [
-    { href: '/feed', src: '/offer-banner.png', alt: 'White Friday Sale, 19 - 30 Nov - bearings, belts, grease and lubricants', external: false },
+    { href: '/feed', src: '/offer-christmas.png', alt: 'December Christmas deals, up to 40% off storewide from 1 to 31 December', external: false },
     { href: '/feed?category=Lubricants', src: '/lubricants-offer.png', alt: 'Shop deals ending soon - get up to 25% off on lubricants', external: false },
     { href: '/feed?category=V-Belts', src: '/offer-vbelts.png', alt: 'Shop the best V-Belts and get up to 15% off', external: false },
     { href: '/feed?search=ball%20bearing', src: '/offer-bearings.png', alt: 'Up to 40% off on ball bearings - Superbrands awarded', external: false },
