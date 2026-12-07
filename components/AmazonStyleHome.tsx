@@ -87,7 +87,7 @@ export default function HomeMarketplaceView() {
 
   return (
     <div className={discoveryStyles.home} style={{ minHeight: '100vh', background: 'linear-gradient(180deg, #f5f8ff 0%, #eef5ff 100%)', paddingBottom: '90px' }}>
-      <header style={{ background: 'linear-gradient(135deg, #0056D2 0%, #0041A8 100%)', color: 'white', padding: '12px 16px', boxShadow: '0 4px 12px rgba(0,0,0,0.18)', animation: 'fadeInUp 650ms ease-out both', position: 'relative', zIndex: 40 }}>
+      <header style={{ backgroundImage: 'linear-gradient(135deg, rgba(0, 86, 210, 0.72) 0%, rgba(0, 65, 168, 0.78) 100%), url("/header-snowfall.gif")', backgroundSize: 'cover', backgroundPosition: 'center', color: 'white', padding: '12px 16px', boxShadow: '0 4px 12px rgba(0,0,0,0.18)', animation: 'fadeInUp 650ms ease-out both', position: 'relative', zIndex: 40 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
           <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
             <img src="/logo_latest.png" alt="SpinTradeHub logo" style={{ width: '260px', height: '90px', objectFit: 'contain', display: 'block' }} />
