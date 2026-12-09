@@ -109,7 +109,7 @@ export default function ContactPage() {
             <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#333', marginBottom: '18px' }}>Get In Touch</h3>
             {[
               { icon: '📧', label: 'Email', value: 'info@spintradehub.com' },
-              { icon: '📞', label: 'Phone', value: '+971541635009' },
+              { icon: '📞', label: 'Phone', value: '+971503773801' },
               { icon: '🤝', label: 'Brand Partner Collaboration', value: 'info@spintradehub.com' },
               { icon: '🌍', label: 'Head Quarter', value: 'United Arab Emirates' }
             ].map((item, idx) => (
