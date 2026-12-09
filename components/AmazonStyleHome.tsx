@@ -26,7 +26,7 @@ export default function HomeMarketplaceView() {
     { href: '/feed', src: '/offer-christmas.png', alt: 'December Christmas deals, up to 40% off storewide from 1 to 31 December', external: false },
     { href: '/feed?brand=KYK', src: '/offer-kyk-christmas.gif', alt: 'KYK Bearings Christmas offer - view all KYK bearing products', external: false },
     { href: '/feed?category=V-Belts', src: '/offer-vbelts.png', alt: 'Holiday V-Belt sale - save up to 15% this Christmas', external: false },
-    { href: '/feed?search=ball%20bearing', src: '/offer-bearings.png', alt: 'Up to 40% off on ball bearings - Superbrands awarded', external: false },
+    { href: '/feed?category=Lubricants', src: '/offer-lubricants.png', alt: 'Shop deals ending soon - get up to 25% off on lubricants', external: false },
     { href: '/feed', src: '/offer-yearend.png', alt: 'Year End Sale is live - get your offers today from 15 Nov to 31 Dec', external: false },
     { href: 'https://play.google.com/store/apps/details?id=dev.rahulsuthar.spintradehub', src: '/offer-app.png', alt: 'SpinTradeHub app - scan to download on Android, only on Google Play', external: true },
   ];
