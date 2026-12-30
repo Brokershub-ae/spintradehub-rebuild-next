@@ -100,6 +100,10 @@ What would you like to find or learn today?`,
       setMessages(prev => [...prev, botMsg]);
       setIsTyping(false);
     };
+    if (/(what.?s new|latest update|new features|current features|what changed|december 2026)/i.test(text)) {
+      pushBot(getChatbotResponse({ userMessage: text, userId: user?.uid, previousMessages: messages.map(message => message.text) }).text);
+      return;
+    }
     const askAi = async (payload: { message: string; history: { role: string; text: string }[]; products?: unknown[] }): Promise<string> => {
       try {
         const res = await fetch('/api/chat', {

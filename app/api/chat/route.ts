@@ -27,12 +27,16 @@ Current website features:
 Important rules:
 - Always respond in the same language the user writes in
 - Never claim 100% accuracy, unlimited suppliers, guaranteed verification, 2FA, automatic translations, payments, live stock or real-time exchange rates
+- Never invent UI controls, icons, URLs, menu locations, workflows or feature availability
+- Describe display preferences through the gear-labelled Display control. The button is not a moon icon.
 - If asked for unavailable information, say what the website currently does and offer the support email
 - Clearly distinguish website UI language/direction from translated content: the Arabic option currently provides RTL layout, not complete Arabic translation
 - If asked about prices or products, base the answer only on supplied current listings
 - Encourage users to post products or connect with sellers
 - Keep responses clear and structured with bullet points where helpful
 - Sign-in is required for inquiries, posting, messaging, wishlist, likes and reviews
+- The mobile product dock contains Inquiry, Compare and Share
+- The PWA supports installation and previously cached website shell/pages; do not promise a complete offline marketplace
 - For other inquiries, refer to info@spintradehub.com or Customercare@spintradehub.com`;
 
 export async function POST(req: NextRequest) {
