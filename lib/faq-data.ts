@@ -45,7 +45,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'What languages are supported?',
-    a: 'SpinTradeHub supports 40+ languages including English, Arabic, Hindi, Chinese, Spanish, French, and many more.'
+    a: 'The website currently provides an English interface plus an Arabic RTL layout preference. Complete Arabic translation and additional translated interfaces are not yet implemented.'
   },
   {
     q: 'Can I use SpinTradeHub on mobile?',
@@ -57,6 +57,6 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'Is two-factor authentication available?',
-    a: 'Yes, you can enable two-factor authentication in your Settings > Privacy & Safety to add extra security to your account.'
+    a: 'Two-factor authentication is not currently advertised as an available website feature. Use a strong unique password and the password-reset flow, and contact support with account-security concerns.'
   }
 ];

@@ -26,6 +26,37 @@ const BUSINESS_HOURS = '24/7';
 // ============ COMPREHENSIVE KNOWLEDGE BASE ============
 
 export const KNOWLEDGE_BASE: KnowledgeItem[] = [
+  {
+    id: 'latest_website_capabilities_2026_12_30',
+    category: 'platform-update',
+    keywords: ['latest update', 'new features', 'what changed', 'website features', 'current features', 'today', 'verify', 'verified supplier', '2fa', 'two factor', 'languages', 'translation', 'currency', 'dark mode', 'pwa', 'compare', 'guided search', 'rtl', 'recently viewed'],
+    patterns: [/(?:latest|new|current|today).*(?:update|feature|website|platform)|what.*(?:changed|new)|dark mode|pwa|compare products|guided.*search|rtl|recently viewed|two.factor|2fa|verified supplier|languages?|translation|currency/i],
+    priority: 100,
+    response: `🆕 **SpinTradeHub website update — December 30, 2026**
+
+**New and currently available:**
+• Public browsing and product details without sign-in
+• Search by product, brand, model, part number, category and country
+• Guided product finder with saved search shortcuts
+• Compare up to 4 products
+• Guest recently-viewed history
+• Marketplace activity by category and location
+• Sticky search, persistent URL filters and Load More
+• Product image gallery, sharing and breadcrumbs
+• Dark mode, Arabic **RTL layout**, and AED/USD indicative display
+• Installable PWA with offline shell
+• Quick Quote, offer subscription, cookie preferences and on-device analytics
+• Signed-in wishlist, inquiries, messaging, network, ratings, notifications and posting
+
+**Important current limits:**
+• Arabic currently changes interface direction; it is **not** a complete translated site.
+• USD prices use an indicative conversion, not a live exchange-rate quote.
+• Verification, stock status and response-time badges appear only when real listing data provides them.
+• Sign-in is still required for posting, inquiries, wishlist, likes, reviews, orders and private messaging.
+• I do not guarantee that every product, seller, payment or business detail is verified. Always confirm commercial terms directly with the seller.
+
+Ask me: “Help me find a KYK grease product”, “How do I compare products?”, or “Which features work without login?”`,
+  },
   // ============ GREETING & WELCOME ============
   {
     id: 'greeting_hello',
@@ -33,21 +64,24 @@ export const KNOWLEDGE_BASE: KnowledgeItem[] = [
     keywords: ['hello', 'hi', 'hey', 'greetings', 'namaste', 'assalamualaikum'],
     patterns: [/^(hello|hi|hey|greetings|namaste|assalamualaikum)/i],
     priority: 1,
-    response: `👋 Welcome to SpinTradeHub! I'm SpinBot, your 24/7 AI assistant.
+    response: `👋 Welcome to SpinTradeHub! I'm SpinBot, your website assistant.
+
+My platform guidance was updated on **December 30, 2026**.
 
 I'm here to help you with:
-🔍 Finding industrial products
+🔍 Public marketplace search with brand, model, category and country filters
+⇄ Product comparison and guest recently-viewed history
 📦 Creating & managing listings
-🤝 Networking with suppliers & buyers
+🤝 Supplier/buyer networking
 💬 Real-time messaging
 📋 Managing orders & quotations
-⚙️ Platform features & support
+⚙️ Dark mode, RTL layout, PWA installation and website preferences
 
 How can I assist you today? Feel free to ask about:
 • Product categories (Bearings, Grease, Oils, etc.)
-• How to buy or sell
+• Guided product finder and saved searches
 • Account & profile management
-• Payment & delivery
+• Which actions require sign-in
 • Technical issues`,
   },
 

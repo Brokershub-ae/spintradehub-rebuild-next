@@ -15,12 +15,13 @@ interface Message {
 }
 
 const QUICK_QUESTIONS = [
+  "What's new on SpinTradeHub in December 2026?",
+  "How do I compare products?",
+  "How does the guided product finder work?",
+  "What can I use without signing in?",
   "Find the Best Bearing Supplier near me.",
   "Find best grease supplier near me",
-  "How to post a product?",
-  "How to connect with suppliers?",
-  "What makes SpinTradeHub different?",
-  "How to send a quotation?",
+  "How can I save or share a product?",
 ];
 
 export default function ChatbotPage() {
@@ -29,25 +30,21 @@ export default function ChatbotPage() {
     {
       id: 1,
       role: 'bot',
-      text: `🤖 **Welcome to SpinBot - Your 24/7 AI Assistant!**
+      text: `🤖 **Welcome to SpinBot — Current Website Assistant**
 
-Hello! I'm **SpinBot**, powered by AI to provide intelligent support 24/7.
+**Knowledge reviewed: December 30, 2026**
 
-I can help you with:
-📦 **Buying & Selling** - Post products, find suppliers, create inquiries
-🤝 **Networking** - Connect with traders, business relationships
-💬 **Account Help** - Sign up, login, profile management
-💰 **Orders & Payments** - Payment solutions, quotations, orders
-🔐 **Security** - Account protection, privacy, verification
-📧 **General Support** - FAQs, platform info, contact details
+I can help with the live website:
+🔍 Public marketplace search and guided product finding
+⇄ Product comparison and guest recently-viewed history
+📦 Listings, image galleries, inquiries and sharing
+🤝 Supplier/buyer network, messaging and profiles
+🌙 Dark mode, RTL layout and display preferences
+📱 PWA installation and mobile product actions
 
-**Our Commitment:**
-✅ 100% Accurate answers about SpinTradeHub
-✅ 24/7 Availability - Always online to help
-✅ Instant Responses - AI-powered instant answers
-✅ Business Support - Email info@spintradehub.com or Customercare@spintradehub.com for more inquiries
+**Please note:** I base answers on current platform information and supplied listing data. I do not guarantee seller verification, pricing, stock, payments or business terms.
 
-What would you like to know?`,
+What would you like to find or learn today?`,
 
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
@@ -145,14 +142,14 @@ What would you like to know?`,
   return (
     <div style={{ backgroundColor: '#F5F5F5', height: '100vh', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <header style={{ background: 'linear-gradient(135deg, #0056D2 0%, #003D9E 100%)', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', flexShrink: 0, zIndex: 10 }}>
+      <header style={{ background: 'linear-gradient(135deg, #075fc9 0%, #032f78 100%)', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', flexShrink: 0, zIndex: 10 }}>
         <div style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <Link href="/feed" style={{ color: 'white', textDecoration: 'none', fontSize: '20px', cursor: 'pointer' }}>←</Link>
             <div style={{ width: '44px', height: '44px', backgroundColor: '#FF8C00', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 2px 8px rgba(255,140,0,0.3)' }}>🤖</div>
             <div>
               <h1 style={{ fontSize: '16px', fontWeight: 'bold', color: 'white', margin: 0 }}>SpinBot AI Assistant</h1>
-              <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.9)', margin: 0 }}>✅ Online 24/7 • Powered by AI • Instant Answers</p>
+              <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.9)', margin: 0 }}>Updated 30 Dec 2026 • Website-aware • Product search</p>
             </div>
           </div>
         </div>
@@ -301,7 +298,7 @@ What would you like to know?`,
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && sendMessage(input)}
-            placeholder="Ask anything... (For more inquiry: info@spintradehub.com)"
+            placeholder="Ask about products, filters, comparison or the latest website features…"
             style={{ 
               flex: 1, 
               padding: '11px 16px', 
@@ -336,7 +333,7 @@ What would you like to know?`,
           </button>
         </div>
         <p style={{ fontSize: '10px', color: '#999', margin: '8px 0 0', textAlign: 'center' }}>
-          💬 AI-Powered 24/7 Support | 📧 For More Inquiry: <strong>info@spintradehub.com</strong> or <strong>Customercare@spintradehub.com</strong>
+          Current platform guidance updated 30 Dec 2026 | Support: <strong>info@spintradehub.com</strong>
         </p>
       </div>
 
