@@ -1,0 +1,13 @@
+{
+  "name": "SpinTradeHub",
+  "short_name": "SpinTradeHub",
+  "description": "B2B industrial product marketplace",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0056d2",
+  "icons": [
+    { "src": "/logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

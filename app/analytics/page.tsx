@@ -7,6 +7,7 @@ import { orderService } from '@/lib/firebase-orders';
 import { reviewService } from '@/lib/firebase-reviews';
 import { messagingService } from '@/lib/firebase-messaging';
 import Link from 'next/link';
+import { readAnalytics } from '@/lib/web-analytics';
 
 export default function AnalyticsPage() {
   const { user, loading: authLoading } = useAuth();
@@ -20,6 +21,7 @@ export default function AnalyticsPage() {
   });
   const [recentOrders, setRecentOrders] = useState<any[]>([]);
   const [recentReviews, setRecentReviews] = useState<any[]>([]);
+  const [webEvents, setWebEvents] = useState<ReturnType<typeof readAnalytics>>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -31,6 +33,7 @@ export default function AnalyticsPage() {
     }
 
     loadAnalytics();
+    setWebEvents(readAnalytics());
   }, [user, authLoading, router]);
 
   const loadAnalytics = async () => {
@@ -98,6 +101,16 @@ export default function AnalyticsPage() {
       </div>
 
       <h1 style={{ color: '#0056D2', marginBottom: '30px', fontSize: '28px' }}>📊 Analytics</h1>
+
+      <div style={{ marginBottom: 24, padding: 20, borderRadius: 12, background: 'white', boxShadow: '0 2px 8px rgba(0,0,0,.1)' }}>
+        <h2 style={{ marginTop: 0 }}>Website activity on this device</h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12 }}>
+          <StatCard icon="🔍" label="Searches" value={webEvents.filter(event => event.name === 'feed_search').length} color="#0056D2" />
+          <StatCard icon="🎯" label="Banner/category clicks" value={webEvents.filter(event => ['feed_category', 'banner_click'].includes(event.name)).length} color="#7c3aed" />
+          <StatCard icon="⇄" label="Compare actions" value={webEvents.filter(event => event.name === 'compare_product').length} color="#0f766e" />
+          <StatCard icon="🔗" label="Product shares" value={webEvents.filter(event => event.name === 'share_product').length} color="#ea580c" />
+        </div>
+      </div>
 
       {/* Stats Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '40px' }}>

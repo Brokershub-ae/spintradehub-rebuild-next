@@ -12,6 +12,8 @@ import ProductGallery from '@/components/ProductGallery';
 import ProductSpecifications from '@/components/ProductSpecifications';
 import { ViewedProductTracker } from '@/components/RecentlyViewed';
 import { getProductImages } from '@/lib/product-details';
+import CompareButton from '@/components/CompareButton';
+import { trackEvent } from '@/lib/web-analytics';
 
 export default function ProductDetailsPage() {
   const params = useParams();
@@ -350,6 +352,9 @@ export default function ProductDetailsPage() {
       </header>
 
       <div style={{ padding: '16px' }}>
+        <nav aria-label="Breadcrumb" style={{ marginBottom: 12, color: '#64748b', fontSize: 13 }}>
+          <Link href="/">Home</Link> / <Link href="/feed">Products</Link> / <span>{product.category || 'Listing'}</span>
+        </nav>
         <div style={{ backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.1)', overflow: 'hidden', marginBottom: '20px' }}>
           <div style={{ position: 'relative' }}>
             <ProductGallery key={product.id || productId} images={getProductImages(product)} name={product.productName} />
@@ -402,6 +407,18 @@ export default function ProductDetailsPage() {
               <span>⭐ {Number(product.rating || 0).toFixed(1)} / 5</span>
             </div>
 
+            <div style={{ marginBottom: 12 }}>
+              <CompareButton product={{
+                id: product.id || productId,
+                productName: product.productName,
+                brand: product.brand,
+                modelNumber: product.modelNumber,
+                category: product.category,
+                price: String(product.price || ''),
+                location: product.location,
+                imageUri: getProductImages(product)[0],
+              }} />
+            </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px', marginBottom: '16px' }}>
               <button onClick={handleToggleLike} disabled={isSubmittingAction} style={{ padding: '12px 10px', border: 'none', borderRadius: '8px', cursor: isSubmittingAction ? 'not-allowed' : 'pointer', backgroundColor: 'white', color: currentUserLiked ? '#D93025' : '#374151', fontSize: '14px', fontWeight: '800', transition: 'transform 0.2s', transform: isAnimatingLike ? 'scale(1.2)' : 'scale(1)', animation: isAnimatingLike ? 'bounce 0.8s ease' : 'none' }}>
                 {currentUserLiked ? '♥ Liked' : '♡ Like'}
@@ -409,7 +426,7 @@ export default function ProductDetailsPage() {
               <button onClick={() => setShowReviewForm((prev) => !prev)} style={{ padding: '12px 10px', border: 'none', borderRadius: '8px', cursor: 'pointer', backgroundColor: 'white', color: '#0056D2', fontSize: '14px', fontWeight: '800' }}>
                 ⭐ Review
               </button>
-              <button onClick={handleSharePost} style={{ padding: '12px 10px', border: 'none', borderRadius: '8px', cursor: 'pointer', backgroundColor: 'white', color: '#0E8A5B', fontSize: '14px', fontWeight: '800' }}>
+              <button onClick={() => { trackEvent('share_product', product.id); void handleSharePost(); }} style={{ padding: '12px 10px', border: 'none', borderRadius: '8px', cursor: 'pointer', backgroundColor: 'white', color: '#0E8A5B', fontSize: '14px', fontWeight: '800' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M8 12h8" />

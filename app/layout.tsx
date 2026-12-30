@@ -5,7 +5,7 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { ToastProvider } from "@/lib/toast-context";
 import { ToastContainer } from "@/components/ToastContainer";
-import Head from "next/head";
+import SiteExperience from "@/components/SiteExperience";
 
 const headingFont = Space_Grotesk({
   subsets: ["latin"],
@@ -26,6 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <title>SpinTradeHub - B2B Industrial Trading Platform</title>
         <meta name="description" content="SpinTradeHub - Bearings, Grease, Oil, V-Belts and Industrial Products B2B Marketplace" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content="#0056D2" />
+        <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="icon" href="/logo.png" type="image/png" />
         <link rel="apple-touch-icon" href="/logo.png" />
         <meta property="og:title" content="SpinTradeHub" />
@@ -37,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <AuthProvider>
             {children}
             <ToastContainer />
+            <SiteExperience />
           </AuthProvider>
         </ToastProvider>
       </body>

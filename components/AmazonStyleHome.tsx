@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { compareUserRatings, getPublicRatedUsers, type PublicRatedUser } from '@/lib/firebase-reviews';
 import HomeDiscovery from '@/components/HomeDiscovery';
 import { useAuth } from '@/lib/auth-context';
+import { trackEvent } from '@/lib/web-analytics';
+import OfferSubscription from './OfferSubscription';
 import discoveryStyles from './HomepageExtras.module.css';
 
 const offerBanners = [
@@ -146,11 +148,11 @@ export default function HomeMarketplaceView() {
               {offerBanners.map((banner) => {
                 const image = <img src={banner.src} alt={banner.alt} loading="lazy" />;
                 return banner.external ? (
-                  <a key={banner.src} className={discoveryStyles.offerCard} href={banner.href} target="_blank" rel="noopener noreferrer" aria-label={banner.alt}>
+                  <a key={banner.src} className={discoveryStyles.offerCard} href={banner.href} target="_blank" rel="noopener noreferrer" aria-label={banner.alt} onClick={() => trackEvent('banner_click', banner.src)}>
                     {image}
                   </a>
                 ) : (
-                  <Link key={banner.src} className={discoveryStyles.offerCard} href={banner.href} aria-label={banner.alt}>
+                  <Link key={banner.src} className={discoveryStyles.offerCard} href={banner.href} aria-label={banner.alt} onClick={() => trackEvent('banner_click', banner.src)}>
                     {image}
                   </Link>
                 );
@@ -219,6 +221,7 @@ export default function HomeMarketplaceView() {
             <div className={discoveryStyles.status}>Buyer and supplier profiles will appear here when available.</div>
           )}
         </section>
+        <div className={discoveryStyles.section}><OfferSubscription /></div>
       </main>
 
       <nav className={discoveryStyles.bottomNav} aria-label="Primary navigation">

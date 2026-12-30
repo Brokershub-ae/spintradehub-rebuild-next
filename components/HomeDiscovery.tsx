@@ -6,6 +6,7 @@ import { getHomeProducts, type HomeProduct } from '@/lib/homepage-products';
 import styles from './HomeDiscovery.module.css';
 import RecentlyViewed from './RecentlyViewed';
 import HomepageSaveButton from './HomepageSaveButton';
+import DisplayPrice from './DisplayPrice';
 export default function HomeDiscovery({ afterProducts }: { afterProducts?: ReactNode } = {}) {
   const [products, setProducts] = useState<HomeProduct[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,7 +50,7 @@ export default function HomeDiscovery({ afterProducts }: { afterProducts?: React
                   <div className={styles.image}>No photo available</div>}
                 <div className={styles.body}>
                   <h3>{product.productName}</h3>
-                  <strong>{product.price || 'Contact for price'}</strong>
+                  <strong><DisplayPrice value={product.price} fallback="Contact for price" /></strong>
                   <p>{product.location || 'Location not provided'}</p>
                   <span>View product →</span>
                 </div>

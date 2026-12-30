@@ -16,12 +16,16 @@ import ProductSpecifications from '@/components/ProductSpecifications';
 import shoppingStyles from '@/components/ProductShopping.module.css';
 import { discoveryCountry, TRADING_COUNTRIES } from '@/lib/discovery-country';
 import { getPublicProducts } from '@/lib/homepage-products';
+import CompareButton from '@/components/CompareButton';
+import { trackEvent } from '@/lib/web-analytics';
+import DisplayPrice from '@/components/DisplayPrice';
 
 function FeedPageContent() {
   const { user, loading: authLoading } = useAuth();
   const { addToast } = useToast();
   const [products, setProducts] = useState<any[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<any[]>([]);
+  const [visibleCount, setVisibleCount] = useState(24);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -374,6 +378,7 @@ function FeedPageContent() {
     }
 
     setFilteredProducts(filtered);
+    setVisibleCount(24);
   }, [products, searchQuery, selectedCategory, sortBy, locationScope, selectedBrand, selectedCondition, maxMinimumOrder, minimumOrderUnit, selectedSupplier]);
 
   const handleViewProfile = (product: any) => {
@@ -627,7 +632,11 @@ function FeedPageContent() {
             <span className="feedLabel">Categories</span>
             <div className="feedCats">
               {categories.map((cat) => (
-                <button key={cat} onClick={() => setSelectedCategory(cat)} className="feedCatBtn" style={{ backgroundColor: selectedCategory === cat ? '#0056D2' : '#F1F5F9', color: selectedCategory === cat ? 'white' : '#334155' }}>
+                <button key={cat} onClick={() => {
+                  setSelectedCategory(cat);
+                  updateFilter('category', cat === 'All' ? '' : cat);
+                  trackEvent('feed_category', cat);
+                }} className="feedCatBtn" style={{ backgroundColor: selectedCategory === cat ? '#0056D2' : '#F1F5F9', color: selectedCategory === cat ? 'white' : '#334155' }}>
                   {cat}
                 </button>
               ))}
@@ -652,8 +661,14 @@ function FeedPageContent() {
         </aside>
 
         <div className="feedMain">
-          <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '16px', boxShadow: '0 2px 4px rgba(0,0,0,0.1)', marginBottom: '12px' }}>
-            <input type="text" aria-label="Search products, brands or part numbers" placeholder="Product, brand or part number..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={{ width: '100%', padding: '12px 16px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box', outline: 'none' }} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => (e.currentTarget.style.borderColor = '#E0E0E0')} />
+          <div className="feedSearchShell">
+            <input type="search" aria-label="Search products, brands or part numbers" placeholder="Product, brand or part number..." value={searchQuery} onChange={(e) => {
+              setSearchQuery(e.target.value);
+              updateFilter('search', e.target.value.trim());
+            }} style={{ width: '100%', padding: '12px 16px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box', outline: 'none' }} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => {
+              e.currentTarget.style.borderColor = '#E0E0E0';
+              trackEvent('feed_search', searchQuery.trim());
+            }} />
           </div>
 
         {selectedSupplier && <p>Showing this supplier&apos;s catalogue. <button type="button" onClick={() => updateFilter('supplier', '')}>Show all suppliers</button></p>}
@@ -669,7 +684,7 @@ function FeedPageContent() {
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
-            {filteredProducts.map((product, index) => (
+            {filteredProducts.slice(0, visibleCount).map((product, index) => (
               <div
                 key={product.id}
                 style={{
@@ -764,6 +779,10 @@ function FeedPageContent() {
                     </div>
                     <div style={{ padding: '12px 16px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                       <span style={{ fontSize: '11px', fontWeight: '600', color: '#0056D2', backgroundColor: 'rgba(0,86,210,0.1)', borderRadius: '8px', padding: '4px 8px', alignSelf: 'flex-start', marginBottom: '8px' }}>{product.postType}</span>
+                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
+                        {product.isVerifiedSupplier && <span style={{ padding: '4px 8px', borderRadius: 999, background: '#dcfce7', color: '#166534', fontSize: 11, fontWeight: 700 }}>Verified supplier</span>}
+                        {product.stockStatus && <span style={{ padding: '4px 8px', borderRadius: 999, background: '#eff6ff', color: '#1d4ed8', fontSize: 11, fontWeight: 700 }}>{product.stockStatus}</span>}
+                      </div>
                       <h3 style={{ fontSize: '14px', fontWeight: '600', color: '#333', margin: '0 0 8px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{product.productName}</h3>
                       <ProductSpecifications product={{ ...product, pdfUri: undefined }} />
                       <div style={{ fontSize: '12px', color: '#999', margin: '0 0 8px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
@@ -774,7 +793,7 @@ function FeedPageContent() {
                         ))}
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
-                        <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#0056D2' }}>Contact seller</span>
+                        <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#0056D2' }}><DisplayPrice value={product.price} fallback="Contact seller" /></span>
                         <span style={{ fontSize: '11px', color: '#999' }}>{product.category}</span>
                       </div>
                       <div style={{ fontSize: '11px', color: '#999', marginTop: '4px' }}>By {getCreatorDisplayLabel(product)}</div>
@@ -786,6 +805,16 @@ function FeedPageContent() {
                   </Link>
 
                   <div style={{ padding: '0 16px 16px', display: 'flex', flexDirection: 'column', gap: '8px', background: 'transparent' }}>
+                    <CompareButton product={{
+                      id: product.id,
+                      productName: product.productName,
+                      brand: product.brand,
+                      modelNumber: product.modelNumber,
+                      category: product.category,
+                      price: String(product.price || ''),
+                      location: product.location,
+                      imageUri: product.imageUri || product.imageUris?.[0],
+                    }} />
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       <button
                         onClick={(e) => {
@@ -875,6 +904,11 @@ function FeedPageContent() {
             ))}
           </div>
         )}
+        {filteredProducts.length > visibleCount && (
+          <button type="button" onClick={() => setVisibleCount(count => count + 24)} style={{ display: 'block', minHeight: 48, margin: '24px auto', padding: '12px 24px', border: 0, borderRadius: 10, background: '#0056D2', color: 'white', fontWeight: 700, cursor: 'pointer' }}>
+            Load more products ({filteredProducts.length - visibleCount} remaining)
+          </button>
+        )}
         </div>
       </div>
 
@@ -903,6 +937,18 @@ function FeedPageContent() {
         .feedMain {
           flex: 1;
           min-width: 0;
+        }
+        .feedSearchShell {
+          position: sticky;
+          top: 8px;
+          z-index: 30;
+          padding: 12px;
+          margin-bottom: 12px;
+          border: 1px solid #dbe4ee;
+          border-radius: 12px;
+          background: rgba(255, 255, 255, 0.96);
+          box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+          backdrop-filter: blur(10px);
         }
         .feedGroup {
           display: flex;
