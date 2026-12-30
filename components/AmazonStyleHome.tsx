@@ -9,7 +9,6 @@ import { trackEvent } from '@/lib/web-analytics';
 import OfferSubscription from './OfferSubscription';
 import BuyingAssistant from './BuyingAssistant';
 import MarketplacePulse from './MarketplacePulse';
-import LatestUpdates from './LatestUpdates';
 import discoveryStyles from './HomepageExtras.module.css';
 
 const offerBanners = [
@@ -139,7 +138,6 @@ export default function HomeMarketplaceView() {
 
       <main id="main-content">
         <div className={discoveryStyles.section}><BuyingAssistant /></div>
-        <div className={discoveryStyles.section}><LatestUpdates /></div>
         <section className={discoveryStyles.section} aria-labelledby="offers-title">
           <div className={discoveryStyles.sectionHeading}>
             <div>
