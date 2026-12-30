@@ -46,7 +46,7 @@ I can help with the live website:
 
 What would you like to find or learn today?`,
 
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      time: 'Just now'
     }
   ]);
   const [input, setInput] = useState('');
