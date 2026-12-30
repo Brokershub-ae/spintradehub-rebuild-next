@@ -93,8 +93,7 @@ export default function ContactPage() {
               <span>←</span> Back Home
             </Link>
           </div>
-          <h1 style={{ fontSize: '24px', fontWeight: 'bold', color: 'white', margin: 0 }}>Contact Us</h1>
-          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.8)', margin: '4px 0 0 0' }}>We\'d love to hear from you</p>
+          <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.85)' }}>Support and business enquiries</span>
         </div>
       </header>
 
@@ -108,14 +107,18 @@ export default function ContactPage() {
           <div style={{ backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', padding: '20px' }}>
             <h3 style={{ fontSize: '20px', fontWeight: 'bold', color: '#333', marginBottom: '18px' }}>Get In Touch</h3>
             {[
-              { icon: '📧', label: 'Email', value: 'info@spintradehub.com' },
-              { icon: '📞', label: 'Phone', value: '+971503773801' },
-              { icon: '🤝', label: 'Brand Partner Collaboration', value: 'info@spintradehub.com' },
+              { icon: '📧', label: 'Email', value: 'info@spintradehub.com', href: 'mailto:info@spintradehub.com' },
+              { icon: '📞', label: 'Phone', value: '+971 50 377 3801', href: 'tel:+971503773801' },
+              { icon: '🤝', label: 'Brand Partner Collaboration', value: 'info@spintradehub.com', href: 'mailto:info@spintradehub.com?subject=Brand%20Partner%20Collaboration' },
               { icon: '🌍', label: 'Head Quarter', value: 'United Arab Emirates' }
             ].map((item, idx) => (
               <div key={idx} style={{ marginBottom: '16px' }}>
                 <p style={{ fontSize: '16px', fontWeight: '700', color: '#333', margin: '0 0 4px 0' }}>{item.icon} {item.label}</p>
-                <p style={{ fontSize: '15px', color: '#555', margin: 0 }}>{item.value}</p>
+                {item.href ? (
+                  <a href={item.href} style={{ minHeight: '44px', display: 'inline-flex', alignItems: 'center', color: '#0056D2', fontWeight: '600' }}>{item.value}</a>
+                ) : (
+                  <p style={{ fontSize: '15px', color: '#555', margin: 0 }}>{item.value}</p>
+                )}
               </div>
             ))}
             <div>
@@ -150,11 +153,15 @@ export default function ContactPage() {
             <div style={{ backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', padding: '20px' }}>
               <h3 style={{ fontSize: '22px', fontWeight: '800', color: '#0f172a', margin: '0 0 12px 0' }}>Contact Form</h3>
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <input type="text" placeholder="Your Name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-              <input type="email" placeholder="Your Email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-              <input type="text" placeholder="Subject" value={formData.subject} onChange={(e) => setFormData({...formData, subject: e.target.value})} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-              <textarea placeholder="Your Message" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box', minHeight: '120px', fontFamily: 'inherit' }} />
-              <button type="submit" style={{ padding: '10px 16px', backgroundColor: '#FF8C00', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: '600', transition: 'all 200ms' }} onMouseOver={(e) => (e.currentTarget.style.background = '#E67E00')} onMouseOut={(e) => (e.currentTarget.style.background = '#FF8C00')}>
+              <label className="label" htmlFor="contact-name">Your name</label>
+              <input id="contact-name" type="text" autoComplete="name" value={formData.name} onChange={(e) => setFormData({...formData, name: e.target.value})} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+              <label className="label" htmlFor="contact-email">Email address</label>
+              <input id="contact-email" type="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+              <label className="label" htmlFor="contact-subject">Subject</label>
+              <input id="contact-subject" type="text" value={formData.subject} onChange={(e) => setFormData({...formData, subject: e.target.value})} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+              <label className="label" htmlFor="contact-message">Message</label>
+              <textarea id="contact-message" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box', minHeight: '120px', fontFamily: 'inherit' }} />
+              <button type="submit" style={{ minHeight: '48px', padding: '10px 16px', backgroundColor: '#FF8C00', color: '#111827', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: '700', transition: 'all 200ms' }}>
                 {submitted === 'sent' ? '✓ Message Sent!' : submitted === 'mailto' ? '✓ Opening your email app...' : 'Send Message'}
               </button>
             </form>
@@ -165,15 +172,23 @@ export default function ContactPage() {
               <p style={{ fontSize: '14px', color: '#475569', margin: '0 0 16px 0' }}>Submit your business details to request listing on SpinTradeHub.</p>
 
               <form onSubmit={handleBrandSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <input type="text" placeholder="Brand Name" value={brandData.brandName} onChange={(e) => setBrandData({ ...brandData, brandName: e.target.value })} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-                <input type="text" placeholder="Category / Industry" value={brandData.category} onChange={(e) => setBrandData({ ...brandData, category: e.target.value })} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-                <input type="url" placeholder="Website" value={brandData.website} onChange={(e) => setBrandData({ ...brandData, website: e.target.value })} style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-                <input type="text" placeholder="Country" value={brandData.country} onChange={(e) => setBrandData({ ...brandData, country: e.target.value })} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-                <input type="text" placeholder="Contact Person" value={brandData.contactName} onChange={(e) => setBrandData({ ...brandData, contactName: e.target.value })} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-                <input type="email" placeholder="Business Email" value={brandData.email} onChange={(e) => setBrandData({ ...brandData, email: e.target.value })} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-                <input type="tel" placeholder="Phone Number" value={brandData.phone} onChange={(e) => setBrandData({ ...brandData, phone: e.target.value })} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box' }} />
-                <textarea placeholder="Tell us about your brand and why you want to list with us" value={brandData.description} onChange={(e) => setBrandData({ ...brandData, description: e.target.value })} required style={{ padding: '10px 12px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '15px', boxSizing: 'border-box', minHeight: '100px', fontFamily: 'inherit' }} />
-                <button type="submit" style={{ padding: '10px 16px', backgroundColor: '#0056D2', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: '700', transition: 'all 200ms' }} onMouseOver={(e) => (e.currentTarget.style.background = '#0A4BB8')} onMouseOut={(e) => (e.currentTarget.style.background = '#0056D2')}>
+                <label className="label" htmlFor="brand-name">Brand name</label>
+                <input id="brand-name" type="text" value={brandData.brandName} onChange={(e) => setBrandData({ ...brandData, brandName: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+                <label className="label" htmlFor="brand-category">Category or industry</label>
+                <input id="brand-category" type="text" value={brandData.category} onChange={(e) => setBrandData({ ...brandData, category: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+                <label className="label" htmlFor="brand-website">Website <span style={{ color: '#64748b', fontWeight: 400 }}>(optional)</span></label>
+                <input id="brand-website" type="url" value={brandData.website} onChange={(e) => setBrandData({ ...brandData, website: e.target.value })} style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+                <label className="label" htmlFor="brand-country">Country</label>
+                <input id="brand-country" type="text" autoComplete="country-name" value={brandData.country} onChange={(e) => setBrandData({ ...brandData, country: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+                <label className="label" htmlFor="brand-contact">Contact person</label>
+                <input id="brand-contact" type="text" autoComplete="name" value={brandData.contactName} onChange={(e) => setBrandData({ ...brandData, contactName: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+                <label className="label" htmlFor="brand-email">Business email</label>
+                <input id="brand-email" type="email" autoComplete="email" value={brandData.email} onChange={(e) => setBrandData({ ...brandData, email: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+                <label className="label" htmlFor="brand-phone">Phone number</label>
+                <input id="brand-phone" type="tel" autoComplete="tel" value={brandData.phone} onChange={(e) => setBrandData({ ...brandData, phone: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
+                <label className="label" htmlFor="brand-description">About your brand</label>
+                <textarea id="brand-description" value={brandData.description} onChange={(e) => setBrandData({ ...brandData, description: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box', minHeight: '100px', fontFamily: 'inherit' }} />
+                <button type="submit" style={{ minHeight: '48px', padding: '10px 16px', backgroundColor: '#0056D2', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: '700', transition: 'all 200ms' }}>
                   {brandSubmitted === 'sent' ? '✓ Request Sent!' : brandSubmitted === 'mailto' ? '✓ Opening your email app...' : 'Submit Brand Request'}
                 </button>
               </form>

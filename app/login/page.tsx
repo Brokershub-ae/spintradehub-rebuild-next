@@ -11,21 +11,27 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginAttempted, setLoginAttempted] = useState(false);
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const returnUrl = () => {
+    if (typeof window === 'undefined') return '/';
+    const next = new URLSearchParams(window.location.search).get('next') || '/';
+    return next.startsWith('/') && !next.startsWith('//') ? next : '/';
+  };
 
-  // Redirect once auth state confirms user is logged in
   useEffect(() => {
-    if (loginAttempted && !authLoading && user) {
-      router.replace('/');
+    if (!authLoading && user) {
+      router.replace(returnUrl());
     }
-  }, [user, authLoading, loginAttempted, router]);
+  }, [user, authLoading, router]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     setLoading(true);
 
     try {
@@ -34,6 +40,21 @@ export default function LoginPage() {
     } catch (err: any) {
       setError(err.message || 'Login failed');
       setLoading(false);
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    setError('');
+    setNotice('');
+    if (!email.trim()) {
+      setError('Enter your email address, then request a password reset.');
+      return;
+    }
+    try {
+      await authService.resetPassword(email.trim());
+      setNotice('Password reset email sent. Check your inbox and spam folder.');
+    } catch (err: any) {
+      setError(err.message || 'Unable to send the password reset email.');
     }
   };
 
@@ -62,8 +83,13 @@ export default function LoginPage() {
             <h2 style={{ fontSize: '20px', fontWeight: 'bold', color: '#333', marginBottom: '24px' }}>Login</h2>
 
             {error && (
-              <div style={{ marginBottom: '16px', padding: '12px 16px', backgroundColor: '#FFEBEE', borderRadius: '8px', color: '#C62828', fontSize: '13px' }}>
+              <div role="alert" style={{ marginBottom: '16px', padding: '12px 16px', backgroundColor: '#FFEBEE', borderRadius: '8px', color: '#991B1B', fontSize: '14px' }}>
                 {error}
+              </div>
+            )}
+            {notice && (
+              <div role="status" style={{ marginBottom: '16px', padding: '12px 16px', backgroundColor: '#ECFDF5', borderRadius: '8px', color: '#166534', fontSize: '14px' }}>
+                {notice}
               </div>
             )}
 
@@ -71,6 +97,7 @@ export default function LoginPage() {
               <div>
                 <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '8px', fontSize: '13px' }}>Email</label>
                 <input
+                  aria-label="Email address"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -86,6 +113,7 @@ export default function LoginPage() {
                 <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '8px', fontSize: '13px' }}>Password</label>
                 <div style={{ position: 'relative' }}>
                   <input
+                    aria-label="Password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -98,7 +126,8 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px' }}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    style={{ position: 'absolute', right: '4px', top: '50%', transform: 'translateY(-50%)', width: '44px', height: '44px', background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px' }}
                   >
                     {showPassword ? '🙈' : '👁️'}
                   </button>
@@ -106,13 +135,13 @@ export default function LoginPage() {
               </div>
 
               <div style={{ textAlign: 'right' }}>
-                <Link href="/login" style={{ color: '#0056D2', textDecoration: 'none', fontSize: '12px', fontWeight: '500' }}>Forgot Password?</Link>
+                <button type="button" onClick={handlePasswordReset} style={{ minHeight: '44px', background: 'none', border: 'none', color: '#0056D2', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Forgot password?</button>
               </div>
 
               <button
                 type="submit"
                 disabled={loading}
-                style={{ width: '100%', backgroundColor: '#FF8C00', color: 'white', fontWeight: 'bold', padding: '12px 16px', borderRadius: '12px', border: 'none', cursor: 'pointer', fontSize: '14px', opacity: loading ? 0.6 : 1 }}
+                style={{ width: '100%', minHeight: '48px', backgroundColor: '#FF8C00', color: '#111827', fontWeight: '700', padding: '12px 16px', borderRadius: '12px', border: 'none', cursor: 'pointer', fontSize: '15px', opacity: loading ? 0.6 : 1 }}
                 onMouseOver={(e) => !loading && (e.currentTarget.style.background = '#E67E00')}
                 onMouseOut={(e) => (e.currentTarget.style.background = '#FF8C00')}
               >

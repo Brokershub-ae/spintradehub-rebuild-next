@@ -174,7 +174,7 @@ async function loadHomepage(profiles, ratings, error) {
     './HomepageExtras.module.css': { default: {} },
   }).default;
   component();
-  effects[1]();
+  effects[0]();
   await new Promise(setImmediate);
   return states;
 }

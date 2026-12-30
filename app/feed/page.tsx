@@ -15,6 +15,7 @@ import { matchesProductSearch, PRODUCT_CONDITIONS } from '@/lib/product-details'
 import ProductSpecifications from '@/components/ProductSpecifications';
 import shoppingStyles from '@/components/ProductShopping.module.css';
 import { discoveryCountry, TRADING_COUNTRIES } from '@/lib/discovery-country';
+import { getPublicProducts } from '@/lib/homepage-products';
 
 function FeedPageContent() {
   const { user, loading: authLoading } = useAuth();
@@ -201,15 +202,24 @@ function FeedPageContent() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) {
-      router.push('/login');
-      return;
-    }
-
     setLoading(true);
 
     // Safety timeout — never stay stuck on loading more than 8 seconds
     const timeout = setTimeout(() => setLoading(false), 8000);
+
+    if (!user) {
+      getPublicProducts()
+        .then(setProducts)
+        .catch((error) => {
+          console.error('Failed to load public products:', error);
+          setProducts([]);
+        })
+        .finally(() => {
+          setLoading(false);
+          clearTimeout(timeout);
+        });
+      return () => clearTimeout(timeout);
+    }
 
     // Real-time listener for all posts
     const unsubscribePosts = listenToAllPosts(async (posts) => {
