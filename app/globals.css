@@ -394,6 +394,21 @@ body[data-theme='dark'] .compare-button {
   border-color: #475569;
 }
 
+body[data-theme='dark'] [style*="background-color: white"],
+body[data-theme='dark'] [style*="background: white"],
+body[data-theme='dark'] [style*="background-color: #FFFFFF"],
+body[data-theme='dark'] [style*="background: #FFFFFF"] {
+  background-color: #172033 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+body[data-theme='dark'] [style*="color: #333"],
+body[data-theme='dark'] [style*="color: #111827"],
+body[data-theme='dark'] [style*="color: #0f172a"] {
+  color: #f8fafc !important;
+}
+
 .site-tools-button {
   position: fixed;
   right: 16px;

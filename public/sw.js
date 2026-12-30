@@ -1,5 +1,5 @@
 const CACHE = 'spintradehub-shell-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/logo.png'];
+const SHELL = ['/', '/manifest.webmanifest', '/logo.png', '/pwa-icon-192.png', '/pwa-icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
@@ -12,7 +12,12 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).catch(() => caches.match(event.request).then(response => response || caches.match('/'))));
+    return;
+  }
   event.respondWith(
     fetch(event.request).then(response => {
       const copy = response.clone();

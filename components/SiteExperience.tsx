@@ -53,10 +53,10 @@ export default function SiteExperience() {
         <aside className="site-tools-panel" aria-label="Website preferences">
           <strong>Website preferences</strong>
           <label>
-            Language
+            Interface direction
             <select value={language} onChange={event => update({ language: event.target.value as SiteLanguage })}>
-              <option value="en">English</option>
-              <option value="ar">العربية</option>
+              <option value="en">English / LTR</option>
+              <option value="ar">Arabic / RTL layout</option>
             </select>
           </label>
           <label>

@@ -97,7 +97,11 @@ export default function ProductDetailsPage() {
   };
 
   const handleToggleLike = async () => {
-    if (!user || !product || !product.id) return;
+    if (!user) {
+      addToast({ type: 'warning', title: 'Sign in required', message: 'Sign in to like this listing.' });
+      return;
+    }
+    if (!product?.id) return;
 
     try {
       setIsSubmittingAction(true);
@@ -130,7 +134,11 @@ export default function ProductDetailsPage() {
   };
 
   const handleAddComment = async () => {
-    if (!user || !product || !product.id) return;
+    if (!user) {
+      addToast({ type: 'warning', title: 'Sign in required', message: 'Sign in to add a comment.' });
+      return;
+    }
+    if (!product?.id) return;
 
     const trimmedComment = commentText.trim();
     if (!trimmedComment) {
@@ -178,7 +186,7 @@ export default function ProductDetailsPage() {
       }
 
       const nextShares = Number(product.shares || 0) + 1;
-      if (product.id) {
+      if (user && product.id) {
         await productService.updatePost(product.id, { shares: nextShares });
         setProduct((prev: any) => prev ? { ...prev, shares: nextShares } : prev);
       }
@@ -191,7 +199,11 @@ export default function ProductDetailsPage() {
   };
 
   const handleSubmitReview = async () => {
-    if (!user || !product || !product.id) return;
+    if (!user) {
+      addToast({ type: 'warning', title: 'Sign in required', message: 'Sign in to submit a review.' });
+      return;
+    }
+    if (!product?.id) return;
 
     try {
       setIsSubmittingAction(true);
@@ -221,10 +233,6 @@ export default function ProductDetailsPage() {
   useEffect(() => {
     const loadProduct = async () => {
       if (authLoading) return;
-      if (!user) {
-        router.push('/login');
-        return;
-      }
 
       try {
         const post = await productService.getPostById(productId);
@@ -235,7 +243,7 @@ export default function ProductDetailsPage() {
         }
 
         const creatorId = post.creatorId || post.userId || (post as any).creator || (post as any).seller;
-        const seller = creatorId ? await userService.getUserProfile(creatorId) : null;
+        const seller = creatorId ? await userService.getUserProfile(creatorId).catch(() => null) : null;
         const enrichedProduct = {
           ...post,
           creatorId,
@@ -251,13 +259,6 @@ export default function ProductDetailsPage() {
           likedBy: Array.isArray(post.likedBy) ? post.likedBy : [],
           price: post.price ?? '0',
           imageUri: post.imageUri || post.imageUrl || post.photo || '',
-          supplier: seller ? {
-            name: seller.name || seller.username || 'Seller',
-            rating: 4.5,
-            reviews: 0,
-            responseTime: '< 2 hours',
-            verified: true,
-          } : undefined,
         };
 
         setProduct(enrichedProduct);
@@ -282,7 +283,7 @@ export default function ProductDetailsPage() {
     e.preventDefault();
 
     if (!user) {
-      router.push('/login');
+      router.push(`/login?next=${encodeURIComponent(`/${productId}`)}`);
       return;
     }
 

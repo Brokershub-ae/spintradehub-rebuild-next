@@ -392,6 +392,11 @@ function FeedPageContent() {
   };
 
   const handleInquiryClick = async (product: any) => {
+    if (!user) {
+      const next = `/feed${searchParams.size ? `?${searchParams.toString()}` : ''}`;
+      router.push(`/login?next=${encodeURIComponent(next)}`);
+      return;
+    }
     try {
       // Get seller ID with fallback
       const sellerId = product.creatorId || product.userId || product.seller;
@@ -443,7 +448,11 @@ function FeedPageContent() {
   };
 
   const handleLikeToggle = async (product: any) => {
-    if (!user || !product?.id) return;
+    if (!user) {
+      addToast({ type: 'warning', title: 'Sign in required', message: 'Sign in to like products and sellers can see your engagement.' });
+      return;
+    }
+    if (!product?.id) return;
 
     try {
       const currentLiked = Array.isArray(product.likedBy) && product.likedBy.includes(user.uid);
@@ -478,7 +487,11 @@ function FeedPageContent() {
   };
 
   const handleAddComment = async (product: any) => {
-    if (!user || !product?.id) return;
+    if (!user) {
+      addToast({ type: 'warning', title: 'Sign in required', message: 'Sign in to add a comment.' });
+      return;
+    }
+    if (!product?.id) return;
 
     const draft = (commentDrafts[product.id] || '').trim();
     if (!draft) {
@@ -530,6 +543,10 @@ function FeedPageContent() {
         window.prompt('Copy this link:', `${shareText} ${shareUrl}`);
       }
 
+      if (!user) {
+        addToast({ type: 'success', title: 'Link ready', message: 'The product link was shared or copied.' });
+        return;
+      }
       const nextShares = Number(product.shares || 0) + 1;
       await productService.updatePost(product.id, { shares: nextShares });
 
@@ -550,7 +567,11 @@ function FeedPageContent() {
   };
 
   const handleSubmitReview = async (product: any) => {
-    if (!user || !product?.id) return;
+    if (!user) {
+      addToast({ type: 'warning', title: 'Sign in required', message: 'Sign in to submit a product review.' });
+      return;
+    }
+    if (!product?.id) return;
 
     const rating = Number(reviewDrafts[product.id] ?? 5);
     const currentRating = Number(product.rating || 0);

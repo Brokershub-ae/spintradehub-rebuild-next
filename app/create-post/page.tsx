@@ -119,7 +119,7 @@ export default function CreatePostPage() {
   }
 
   if (!user) {
-    router.push('/login');
+    router.replace(`/login?next=${encodeURIComponent('/create-post')}`);
     return null;
   }
 

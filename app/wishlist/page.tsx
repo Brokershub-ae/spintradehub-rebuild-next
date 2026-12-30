@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { wishlistService, WishlistItem } from '@/lib/firebase-wishlist';
 import { useToast } from '@/lib/toast-context';
 import Link from 'next/link';
+import { saveCompareProducts } from '@/lib/product-compare';
 
 export default function WishlistPage() {
   const { user, loading: authLoading } = useAuth();
@@ -101,11 +102,14 @@ export default function WishlistPage() {
       return;
     }
 
-    addToast({
-      type: 'info',
-      title: 'Comparison',
-      message: 'Comparison feature coming soon!',
-    });
+    const selected = wishlistItems.filter(item => selectedItems.has(item.id!)).slice(0, 4).map(item => ({
+      id: item.productId,
+      productName: item.productName,
+      price: item.productPrice,
+      imageUri: item.productImage,
+    }));
+    saveCompareProducts(selected);
+    router.push('/compare');
   };
 
   if (authLoading || loading) {
@@ -356,7 +360,7 @@ export default function WishlistPage() {
                   </p>
 
                   <div style={{ display: 'flex', gap: '8px' }}>
-                    <Link href="/feed" style={{ flex: 1, textDecoration: 'none' }}>
+                    <Link href={`/${encodeURIComponent(item.productId)}`} style={{ flex: 1, textDecoration: 'none' }}>
                       <button
                         style={{
                           width: '100%',
