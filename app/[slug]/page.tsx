@@ -14,6 +14,7 @@ import { ViewedProductTracker } from '@/components/RecentlyViewed';
 import { getProductImages } from '@/lib/product-details';
 import CompareButton from '@/components/CompareButton';
 import { trackEvent } from '@/lib/web-analytics';
+import { getPublicProductById } from '@/lib/homepage-products';
 
 export default function ProductDetailsPage() {
   const params = useParams();
@@ -235,30 +236,37 @@ export default function ProductDetailsPage() {
       if (authLoading) return;
 
       try {
-        const post = await productService.getPostById(productId);
+        const post = await productService.getPostById(productId).catch(async (error) => {
+          if (!user) {
+            const summary = await getPublicProductById(productId);
+            if (summary) return { ...summary, postType: 'SELL' };
+          }
+          throw error;
+        });
         if (!post) {
           setProduct(null);
           setLoading(false);
           return;
         }
 
-        const creatorId = post.creatorId || post.userId || (post as any).creator || (post as any).seller;
+        const rawPost = post as any;
+        const creatorId = rawPost.creatorId || rawPost.userId || rawPost.creator || rawPost.seller;
         const seller = creatorId ? await userService.getUserProfile(creatorId).catch(() => null) : null;
         const enrichedProduct = {
-          ...post,
+          ...rawPost,
           creatorId,
-          userId: creatorId || post.userId,
-          creatorName: post.creatorName || seller?.name || seller?.username || 'User',
+          userId: creatorId || rawPost.userId,
+          creatorName: rawPost.creatorName || seller?.name || seller?.username || 'Supplier',
           profileName: seller?.name || seller?.username || '',
           profile: seller || null,
-          rating: Number(post.rating ?? 0),
-          reviewCount: Number(post.reviewCount ?? 0),
-          likes: Number(post.likes ?? 0),
-          shares: Number(post.shares ?? 0),
-          comments: normalizeComments(post.comments || []),
-          likedBy: Array.isArray(post.likedBy) ? post.likedBy : [],
-          price: post.price ?? '0',
-          imageUri: post.imageUri || post.imageUrl || post.photo || '',
+          rating: Number(rawPost.rating ?? 0),
+          reviewCount: Number(rawPost.reviewCount ?? 0),
+          likes: Number(rawPost.likes ?? 0),
+          shares: Number(rawPost.shares ?? 0),
+          comments: normalizeComments(rawPost.comments || []),
+          likedBy: Array.isArray(rawPost.likedBy) ? rawPost.likedBy : [],
+          price: rawPost.price ?? '0',
+          imageUri: rawPost.imageUri || rawPost.imageUrl || rawPost.photo || '',
         };
 
         setProduct(enrichedProduct);

@@ -1,4 +1,4 @@
-import { collection, getDocs, limit, orderBy, query, type DocumentData, type QuerySnapshot } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, type DocumentData, type QuerySnapshot } from 'firebase/firestore';
 import { db } from './firebase';
 
 export interface HomeProduct {
@@ -39,6 +39,28 @@ export async function getPublicProducts(): Promise<HomeProduct[]> {
   return mapPublicProducts(await getDocs(query(
     collection(db, 'publicProducts'), orderBy('timestamp', 'desc')
   )));
+}
+
+export async function getPublicProductById(id: string): Promise<HomeProduct | null> {
+  const snapshot = await getDoc(doc(db, 'publicProducts', id));
+  if (!snapshot.exists()) return null;
+  const data = snapshot.data();
+  if (typeof data.productName !== 'string' || !data.productName.trim() ||
+      typeof data.timestamp !== 'number' || !Number.isFinite(data.timestamp) || data.timestamp <= 0) {
+    return null;
+  }
+  const text = (key: string) => typeof data[key] === 'string' ? data[key] : '';
+  return {
+    id: snapshot.id,
+    productName: data.productName,
+    timestamp: data.timestamp,
+    brand: text('brand'),
+    modelNumber: text('modelNumber'),
+    category: text('category'),
+    price: text('price'),
+    location: text('location'),
+    imageUri: text('imageUri'),
+  };
 }
 
 export function getHomeBrands(products: HomeProduct[]): string[] {
