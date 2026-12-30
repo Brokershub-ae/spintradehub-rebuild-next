@@ -612,8 +612,8 @@ function FeedPageContent() {
   }
 
   return (
-    <div style={{ backgroundColor: '#F5F5F5', minHeight: '100vh', paddingBottom: '80px' }}>
-      <header style={{ background: '#0056D2', boxShadow: '0 4px 8px rgba(0,0,0,0.15)', position: 'sticky', top: 0, zIndex: 10, animation: 'fadeInUp 650ms ease-out both' }}>
+    <div className="feedPage" style={{ minHeight: '100vh', paddingBottom: '80px' }}>
+      <header className="feedHeader">
         <div style={{ padding: '12px 16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center' }}>
@@ -622,6 +622,7 @@ function FeedPageContent() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Link
                 href="/notifications"
+                aria-label="Notifications"
                 style={{
                   color: 'white',
                   textDecoration: 'none',
@@ -708,11 +709,13 @@ function FeedPageContent() {
             {filteredProducts.slice(0, visibleCount).map((product, index) => (
               <div
                 key={product.id}
+                className="marketProductCard"
                 style={{
                   backgroundColor: 'white',
                   borderRadius: '16px',
                   overflow: 'hidden',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                  border: '1px solid #dbe4ee',
+                  boxShadow: '0 7px 20px rgba(15,23,42,0.08)',
                   cursor: 'pointer',
                   transition: 'all 200ms',
                   height: '100%',
@@ -734,11 +737,11 @@ function FeedPageContent() {
                 role="button"
                 tabIndex={0}
                 onMouseOver={(e) => (
-                  (e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.15)'),
-                  (e.currentTarget.style.transform = 'translateY(-2px)')
+                  (e.currentTarget.style.boxShadow = '0 18px 34px rgba(15,23,42,0.16)'),
+                  (e.currentTarget.style.transform = 'translateY(-5px)')
                 )}
                 onMouseOut={(e) => (
-                  (e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)'),
+                  (e.currentTarget.style.boxShadow = '0 7px 20px rgba(15,23,42,0.08)'),
                   (e.currentTarget.style.transform = 'translateY(0)')
                 )}
               >
@@ -754,7 +757,8 @@ function FeedPageContent() {
                               <img
                                 src={imageUrl}
                                 alt={product.productName}
-                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                loading="lazy"
+                                style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 240ms ease' }}
                                 onError={(e) => {
                                   const target = e.target as HTMLImageElement;
                                   target.style.display = 'none';
@@ -848,7 +852,7 @@ function FeedPageContent() {
                           minWidth: '120px',
                           padding: '10px',
                           background: '#ff8c00',
-                          color: '#ffffff',
+                          color: '#111827',
                           border: 'none',
                           borderRadius: '8px',
                           cursor: 'pointer',
@@ -934,6 +938,22 @@ function FeedPageContent() {
       </div>
 
       <style jsx>{`
+        .feedPage {
+          background:
+            radial-gradient(circle at 5% 10%, rgba(14, 165, 233, 0.08), transparent 24rem),
+            linear-gradient(180deg, #f7faff, #edf3f9);
+          color: #0f172a;
+        }
+        .feedHeader {
+          position: sticky;
+          top: 0;
+          z-index: 10;
+          background:
+            linear-gradient(135deg, rgba(0, 78, 180, 0.96), rgba(0, 38, 104, 0.98)),
+            url('/header-snowfall.gif');
+          background-size: cover;
+          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+        }
         .feedLayout {
           display: flex;
           align-items: flex-start;
@@ -947,10 +967,11 @@ function FeedPageContent() {
           display: flex;
           flex-direction: column;
           gap: 16px;
-          background: white;
+          background: rgba(255, 255, 255, 0.94);
           border-radius: 16px;
           padding: 16px;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+          box-shadow: 0 12px 30px rgba(15, 23, 42, 0.1);
+          backdrop-filter: blur(14px);
           max-height: calc(100vh - 140px);
           overflow-y: auto;
           box-sizing: border-box;
@@ -1003,6 +1024,9 @@ function FeedPageContent() {
           .feedLayout {
             flex-direction: column;
             padding: 12px;
+          }
+          .marketProductCard:hover img {
+            transform: scale(1.035);
           }
           .feedSidebar {
             position: static;

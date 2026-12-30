@@ -1,6 +1,6 @@
 .section {
   margin-top: 18px;
-  background: white;
+  background: linear-gradient(180deg, #ffffff, #fbfdff);
   border: 1px solid #e5e7eb;
   border-radius: 20px;
   padding: 20px;
@@ -94,6 +94,14 @@
   border: 1px solid #dbe4ee;
   border-radius: 14px;
   overflow: hidden;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.product:hover {
+  transform: translateY(-5px);
+  border-color: #93c5fd;
+  box-shadow: 0 16px 30px rgba(15, 23, 42, 0.13);
 }
 
 .image {
@@ -104,6 +112,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: transform 240ms ease;
+}
+
+.product:hover .image {
+  transform: scale(1.025);
 }
 
 .body {

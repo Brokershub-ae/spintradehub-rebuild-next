@@ -1,20 +1,20 @@
 ﻿:root {
-  --primary: #0056D2;
-  --primary-dark: #003ba6;
-  --secondary: #FF8C00;
-  --secondary-light: #FFB84D;
-  --bg: #F5F5F5;
+  --primary: #075fc9;
+  --primary-dark: #032f78;
+  --secondary: #ff8c00;
+  --secondary-light: #ffb84d;
+  --bg: #f4f7fb;
   --surface: #FFFFFF;
   --ink: #111827;
   --muted: #64748b;
   --success: #4CAF50;
   --error: #F44336;
   --warning: #FFA726;
-  --line: #E0E0E0;
+  --line: #dbe4ee;
   --radius: 12px;
   --radius-lg: 16px;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.15);
+  --shadow: 0 5px 16px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
   --space-1: 4px;
   --space-2: 8px;
   --space-4: 16px;
@@ -40,6 +40,7 @@ body {
   color: var(--ink);
   background: var(--bg);
   line-height: 1.55;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 a {
@@ -181,7 +182,7 @@ summary {
   font-weight: 600;
   cursor: pointer;
   font-size: 1rem;
-  transition: all 150ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
 }
 
 .btn--primary {
@@ -232,7 +233,7 @@ summary {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow);
   padding: 1.25rem;
-  transition: all 200ms ease;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .card:hover {
@@ -371,6 +372,42 @@ body[data-theme='dark'] {
   --line: #334155;
   background: #0f172a;
   color: #f8fafc;
+}
+
+body[data-theme='dark'] .home {
+  background:
+    radial-gradient(circle at 8% 14%, rgba(14, 165, 233, 0.14), transparent 25rem),
+    radial-gradient(circle at 92% 34%, rgba(249, 115, 22, 0.1), transparent 30rem),
+    #07111f !important;
+}
+
+body[data-theme='dark'] .feedPage {
+  background: radial-gradient(circle at 10% 10%, rgba(14, 165, 233, 0.12), transparent 25rem), #07111f !important;
+  color: #f8fafc;
+}
+
+body[data-theme='dark'] .feedSidebar,
+body[data-theme='dark'] .feedSearchShell {
+  background: rgba(17, 28, 46, 0.96) !important;
+  border-color: #334155 !important;
+}
+
+body[data-theme='dark'] .marketProductCard {
+  background: #111c2e !important;
+  border-color: #334155 !important;
+}
+
+body[data-theme='dark'] .cookie-consent,
+body[data-theme='dark'] .site-tools-panel,
+body[data-theme='dark'] .site-tools-button,
+body[data-theme='dark'] .compare-table-wrap,
+body[data-theme='dark'] .compare-empty,
+body[data-theme='dark'] .offer-subscription,
+body[data-theme='dark'] .buying-assistant,
+body[data-theme='dark'] .marketplace-pulse {
+  background: #111c2e !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
 }
 
 body[data-theme='dark'] .home,
