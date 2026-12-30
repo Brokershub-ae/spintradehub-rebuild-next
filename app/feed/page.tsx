@@ -26,6 +26,8 @@ function FeedPageContent() {
   const [products, setProducts] = useState<any[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<any[]>([]);
   const [visibleCount, setVisibleCount] = useState(24);
+  const [quickFilter, setQuickFilter] = useState('');
+  const [feedView, setFeedView] = useState<'grid' | 'list'>('grid');
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -90,6 +92,18 @@ function FeedPageContent() {
     return comments.filter(Boolean).sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
   };
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.matches('input, textarea, select')) return;
+      event.preventDefault();
+      document.querySelector<HTMLInputElement>('[aria-label="Search products, brands or part numbers"]')?.focus();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   const getCreatorDisplayLabel = (product: any) => {
     const rawName = product?.creatorName || product?.userName || product?.creatorDisplayName || '';
     const rawId = product?.creatorId || product?.userId || product?.seller || '';
@@ -137,7 +151,11 @@ function FeedPageContent() {
     const categoryFromUrl = searchParams.get('category');
     const searchFromUrl = searchParams.get('search');
     const countryFromUrl = searchParams.get('country');
+    const quickFromUrl = searchParams.get('quick');
+    const viewFromUrl = searchParams.get('view');
     setLocationScope(countryFromUrl ? discoveryCountry(countryFromUrl) || countryFromUrl : 'All Countries');
+    setQuickFilter(['recent', 'photos', 'priced'].includes(quickFromUrl || '') ? quickFromUrl! : '');
+    setFeedView(viewFromUrl === 'list' ? 'list' : 'grid');
 
     if (categoryFromUrl) {
       const matchedCategory = categories.find((category) => normalizeCategoryValue(category) === normalizeCategoryValue(categoryFromUrl));
@@ -354,7 +372,15 @@ function FeedPageContent() {
         const matchesSupplier = !selectedSupplier || (
           (p.creatorId || p.userId || p.creator || p.seller) === selectedSupplier && p.postType !== 'BUY'
         );
-        return matchesSearch && matchesCategory && matchesCountry && matchesBrand && matchesCondition && matchesMinimumOrder && matchesSupplier;
+        const hasPhoto = Boolean(p.imageUri || p.imageUris?.[0] || p.imageUrl || p.photo);
+        const hasPrice = Number(String(p.price || '').replace(/[^0-9.]/g, '')) > 0;
+        const recentThreshold = Date.now() - (30 * 24 * 60 * 60 * 1000);
+        const matchesQuick =
+          quickFilter === 'photos' ? hasPhoto :
+          quickFilter === 'priced' ? hasPrice :
+          quickFilter === 'recent' ? Number(p.timestamp) >= recentThreshold :
+          true;
+        return matchesSearch && matchesCategory && matchesCountry && matchesBrand && matchesCondition && matchesMinimumOrder && matchesSupplier && matchesQuick;
       } catch (err) {
         console.error('Filter error for product:', p, err);
         return false;
@@ -379,7 +405,7 @@ function FeedPageContent() {
 
     setFilteredProducts(filtered);
     setVisibleCount(24);
-  }, [products, searchQuery, selectedCategory, sortBy, locationScope, selectedBrand, selectedCondition, maxMinimumOrder, minimumOrderUnit, selectedSupplier]);
+  }, [products, searchQuery, selectedCategory, sortBy, locationScope, selectedBrand, selectedCondition, maxMinimumOrder, minimumOrderUnit, selectedSupplier, quickFilter]);
 
   const handleViewProfile = (product: any) => {
     const profileId = product.creatorId || product.userId || product.seller;
@@ -684,13 +710,40 @@ function FeedPageContent() {
 
         <div className="feedMain">
           <div className="feedSearchShell">
-            <input type="search" aria-label="Search products, brands or part numbers" placeholder="Product, brand or part number..." value={searchQuery} onChange={(e) => {
+            <div className="feedSearchRow">
+              <input type="search" aria-label="Search products, brands or part numbers" placeholder="Product, brand or part number..." value={searchQuery} onChange={(e) => {
               setSearchQuery(e.target.value);
               updateFilter('search', e.target.value.trim());
             }} style={{ width: '100%', padding: '12px 16px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box', outline: 'none' }} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => {
               e.currentTarget.style.borderColor = '#E0E0E0';
               trackEvent('feed_search', searchQuery.trim());
             }} />
+              <span className="searchShortcut" aria-hidden="true">/</span>
+            </div>
+            <div className="feedQuickFilters" aria-label="Quick product filters">
+              {[
+                { id: '', label: 'All results' },
+                { id: 'recent', label: 'Last 30 days' },
+                { id: 'photos', label: 'With photos' },
+                { id: 'priced', label: 'With listed price' },
+              ].map(filter => (
+                <button
+                  key={filter.id || 'all'}
+                  type="button"
+                  className={quickFilter === filter.id ? 'active' : ''}
+                  aria-pressed={quickFilter === filter.id}
+                  onClick={() => {
+                    setQuickFilter(filter.id);
+                    updateFilter('quick', filter.id);
+                    trackEvent('quick_filter', filter.id || 'all');
+                  }}
+                >{filter.label}</button>
+              ))}
+              <div className="feedViewToggle" aria-label="Marketplace layout">
+                <button type="button" aria-pressed={feedView === 'grid'} onClick={() => { setFeedView('grid'); updateFilter('view', ''); }}>▦ Grid</button>
+                <button type="button" aria-pressed={feedView === 'list'} onClick={() => { setFeedView('list'); updateFilter('view', 'list'); }}>☰ List</button>
+              </div>
+            </div>
           </div>
 
         {selectedSupplier && <p>Showing this supplier&apos;s catalogue. <button type="button" onClick={() => updateFilter('supplier', '')}>Show all suppliers</button></p>}
@@ -701,11 +754,22 @@ function FeedPageContent() {
         }}>Clear brand filter</button></p>}
 
         {filteredProducts.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px 24px' }}>
-            <p style={{ color: '#999', fontSize: '14px' }}>No products found. Try adjusting your filters.</p>
+          <div className="feedEmptyState">
+            <span aria-hidden="true">🔎</span>
+            <h2>No matching products</h2>
+            <p>Try a shorter keyword, remove quick filters, or use the guided product finder.</p>
+            <div>
+              <button type="button" onClick={() => {
+                setQuickFilter('');
+                setSelectedCategory('All');
+                setSearchQuery('');
+                router.replace('/feed');
+              }}>Clear filters</button>
+              <Link href="/">Open guided finder</Link>
+            </div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '16px' }}>
+          <div className={`feedProducts ${feedView === 'list' ? 'feedProductsList' : ''}`}>
             {filteredProducts.slice(0, visibleCount).map((product, index) => (
               <div
                 key={product.id}
@@ -980,6 +1044,108 @@ function FeedPageContent() {
           flex: 1;
           min-width: 0;
         }
+        .feedProducts {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+          gap: 16px;
+        }
+        .feedProductsList {
+          grid-template-columns: 1fr;
+        }
+        .feedProductsList .marketProductCard {
+          display: grid;
+          grid-template-columns: minmax(220px, 320px) 1fr;
+        }
+        .feedProductsList .marketProductCard > div {
+          display: contents;
+        }
+        .feedSearchRow {
+          position: relative;
+        }
+        .searchShortcut {
+          position: absolute;
+          right: 14px;
+          top: 50%;
+          transform: translateY(-50%);
+          min-width: 24px;
+          height: 24px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border: 1px solid #cbd5e1;
+          border-bottom-width: 2px;
+          border-radius: 6px;
+          background: #f8fafc;
+          color: #64748b;
+          font-size: 12px;
+          font-weight: 800;
+        }
+        .feedQuickFilters {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+          margin-top: 10px;
+        }
+        .feedQuickFilters > button,
+        .feedViewToggle button {
+          min-height: 40px;
+          padding: 8px 12px;
+          border: 1px solid #cbd5e1;
+          border-radius: 999px;
+          background: white;
+          color: #334155;
+          font-weight: 700;
+          cursor: pointer;
+        }
+        .feedQuickFilters > button.active,
+        .feedViewToggle button[aria-pressed="true"] {
+          border-color: #0056d2;
+          background: #eaf2ff;
+          color: #0056d2;
+        }
+        .feedViewToggle {
+          display: flex;
+          gap: 6px;
+          margin-left: auto;
+        }
+        .feedEmptyState {
+          padding: 56px 24px;
+          border: 1px dashed #94a3b8;
+          border-radius: 18px;
+          background: rgba(255, 255, 255, 0.8);
+          text-align: center;
+        }
+        .feedEmptyState > span {
+          font-size: 42px;
+        }
+        .feedEmptyState h2 {
+          margin: 10px 0 6px;
+        }
+        .feedEmptyState p {
+          margin: 0 auto 18px;
+          max-width: 52ch;
+          color: #64748b;
+        }
+        .feedEmptyState > div {
+          display: flex;
+          justify-content: center;
+          gap: 10px;
+          flex-wrap: wrap;
+        }
+        .feedEmptyState button,
+        .feedEmptyState a {
+          min-height: 44px;
+          display: inline-flex;
+          align-items: center;
+          padding: 10px 16px;
+          border: 0;
+          border-radius: 10px;
+          background: #0056d2;
+          color: white;
+          font-weight: 800;
+          cursor: pointer;
+        }
         .feedSearchShell {
           position: sticky;
           top: 8px;
@@ -1040,6 +1206,22 @@ function FeedPageContent() {
           }
           .feedCatBtn {
             width: auto;
+          }
+          .feedProductsList {
+            grid-template-columns: 1fr;
+          }
+          .feedProductsList .marketProductCard {
+            display: flex;
+          }
+          .feedProductsList .marketProductCard > div {
+            display: flex;
+          }
+          .feedViewToggle {
+            width: 100%;
+            margin-left: 0;
+          }
+          .feedViewToggle button {
+            flex: 1;
           }
         }
         @keyframes fadeInUp {

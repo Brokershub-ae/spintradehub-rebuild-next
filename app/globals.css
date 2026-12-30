@@ -844,6 +844,44 @@ body[data-theme='dark'] [style*="color: #0f172a"] {
   margin-top: 8px;
 }
 
+.compare-export-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.compare-export-actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: white;
+  color: #0f172a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media print {
+  .compare-page > header a,
+  .compare-export-actions,
+  .site-tools-button,
+  .quick-quote-button,
+  .compare-table-wrap button {
+    display: none !important;
+  }
+
+  .compare-page {
+    padding: 0;
+    background: white;
+  }
+
+  .compare-table-wrap {
+    border: 0;
+    overflow: visible;
+  }
+}
+
 .compare-empty {
   padding: 48px;
   border-radius: 18px;

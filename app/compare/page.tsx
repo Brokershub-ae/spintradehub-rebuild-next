@@ -12,6 +12,21 @@ export default function ComparePage() {
     window.addEventListener('sth:compare', load);
     return () => window.removeEventListener('sth:compare', load);
   }, []);
+  const exportCsv = () => {
+    const fields: Array<keyof CompareProduct> = ['productName', 'brand', 'modelNumber', 'category', 'price', 'location', 'id'];
+    const escape = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const rows = [
+      fields.join(','),
+      ...products.map(product => fields.map(field => escape(product[field])).join(',')),
+    ];
+    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'spintradehub-product-comparison.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <main className="compare-page">
@@ -19,6 +34,11 @@ export default function ComparePage() {
         <Link href="/feed">← Back to marketplace</Link>
         <h1>Compare products</h1>
         <p>Compare product, brand, model, category, price and location side by side.</p>
+        {products.length >= 2 && <div className="compare-export-actions">
+          <button type="button" onClick={exportCsv}>Export CSV</button>
+          <button type="button" onClick={() => window.print()}>Print comparison</button>
+          <button type="button" onClick={() => saveCompareProducts([])}>Clear comparison</button>
+        </div>}
       </header>
       {products.length < 2 ? (
         <section className="compare-empty">
