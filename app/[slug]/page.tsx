@@ -493,6 +493,21 @@ export default function ProductDetailsPage() {
         </div>
       </div>
 
+      <div className="mobile-product-dock" aria-label="Product quick actions">
+        <button type="button" onClick={() => setShowInquiryForm(true)}>Inquiry</button>
+        <CompareButton product={{
+          id: product.id || productId,
+          productName: product.productName,
+          brand: product.brand,
+          modelNumber: product.modelNumber,
+          category: product.category,
+          price: String(product.price || ''),
+          location: product.location,
+          imageUri: getProductImages(product)[0],
+        }} />
+        <button type="button" onClick={() => { trackEvent('share_product', product.id); void handleSharePost(); }}>Share</button>
+      </div>
+
       <nav style={{ position: 'fixed', bottom: 0, left: 0, right: 0, backgroundColor: 'white', boxShadow: '0 -2px 8px rgba(0,0,0,0.1)', display: 'flex', justifyContent: 'space-around', padding: '8px 0', zIndex: 20 }}>
         <Link href="/" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>🏠</span>

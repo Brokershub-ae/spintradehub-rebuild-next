@@ -5,8 +5,17 @@ import { useEffect, useState } from 'react';
 import { readCompareProducts } from '@/lib/product-compare';
 import { readPreferences, savePreferences, type SiteCurrency, type SiteLanguage, type SiteTheme } from '@/lib/site-preferences';
 import { trackEvent } from '@/lib/web-analytics';
+import { usePathname } from 'next/navigation';
 
 export default function SiteExperience() {
+  const pathname = usePathname();
+  const staticRoutes = new Set([
+    '/', '/about', '/analytics', '/brand-partners', '/chatbot', '/compare', '/contact', '/create-post',
+    '/dashboard', '/documents', '/faq', '/features', '/feed', '/login', '/messages', '/network',
+    '/notifications', '/orders', '/profile', '/reviews', '/seller-dashboard', '/settings', '/signup',
+    '/terms', '/wishlist',
+  ]);
+  const isProductPage = Boolean(pathname && /^\/[^/]+$/.test(pathname) && !staticRoutes.has(pathname));
   const [language, setLanguage] = useState<SiteLanguage>('en');
   const [theme, setTheme] = useState<SiteTheme>('light');
   const [currency, setCurrency] = useState<SiteCurrency>('AED');
@@ -45,7 +54,7 @@ export default function SiteExperience() {
 
   return (
     <>
-      <Link className="quick-quote-button" href="/create-post">＋ Quick quote</Link>
+      {pathname !== '/create-post' && !isProductPage && <Link className="quick-quote-button" href="/create-post">＋ Quick quote</Link>}
       <button className="site-tools-button" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         ⚙️ <span>Display</span>
       </button>

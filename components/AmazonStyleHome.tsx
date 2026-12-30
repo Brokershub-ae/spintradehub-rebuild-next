@@ -7,6 +7,8 @@ import HomeDiscovery from '@/components/HomeDiscovery';
 import { useAuth } from '@/lib/auth-context';
 import { trackEvent } from '@/lib/web-analytics';
 import OfferSubscription from './OfferSubscription';
+import BuyingAssistant from './BuyingAssistant';
+import MarketplacePulse from './MarketplacePulse';
 import discoveryStyles from './HomepageExtras.module.css';
 
 const offerBanners = [
@@ -135,6 +137,7 @@ export default function HomeMarketplaceView() {
       </section>
 
       <main id="main-content">
+        <div className={discoveryStyles.section}><BuyingAssistant /></div>
         <section className={discoveryStyles.section} aria-labelledby="offers-title">
           <div className={discoveryStyles.sectionHeading}>
             <div>
@@ -222,6 +225,7 @@ export default function HomeMarketplaceView() {
           )}
         </section>
         <div className={discoveryStyles.section}><OfferSubscription /></div>
+        <div className={discoveryStyles.section}><MarketplacePulse /></div>
       </main>
 
       <nav className={discoveryStyles.bottomNav} aria-label="Primary navigation">

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { productService, type Product } from '@/lib/firebase-service';
 import { getProductImages } from '@/lib/product-details';
+import { getPublicProductById, type HomeProduct } from '@/lib/homepage-products';
 import { readRecentlyViewed, recentProductsKey, recordRecentlyViewed } from '@/lib/recently-viewed';
 import styles from './HomeDiscovery.module.css';
 
@@ -12,9 +13,9 @@ export function ViewedProductTracker({ id, postType }: { id: string; postType?: 
   const { user } = useAuth();
   const [error, setError] = useState(false);
   useEffect(() => {
-    if (!user || postType === 'BUY') return;
+    if (postType === 'BUY') return;
     try {
-      recordRecentlyViewed(window.localStorage, user.uid, id);
+      recordRecentlyViewed(window.localStorage, user?.uid || 'guest', id);
       setError(false);
     } catch (cause) {
       console.error('Unable to save recently viewed product:', cause);
@@ -26,7 +27,7 @@ export function ViewedProductTracker({ id, postType }: { id: string; postType?: 
 
 export default function RecentlyViewed() {
   const { user } = useAuth();
-  const [products, setProducts] = useState<Array<Product & { id: string }>>([]);
+  const [products, setProducts] = useState<Array<(Product & { id: string }) | HomeProduct>>([]);
   const [error, setError] = useState(false);
   const [clearError, setClearError] = useState(false);
   const [owner, setOwner] = useState('');
@@ -36,16 +37,16 @@ export default function RecentlyViewed() {
     setProducts([]);
     setError(false);
     setClearError(false);
-    setOwner(user?.uid || '');
-    if (!user) return;
+    const ownerId = user?.uid || 'guest';
+    setOwner(ownerId);
     const load = async () => {
       const requestVersion = ++version.current;
       try {
-        const ids = readRecentlyViewed(window.localStorage, user.uid);
-        const results = await Promise.all(ids.map(id => productService.getPostById(id)));
+        const ids = readRecentlyViewed(window.localStorage, ownerId);
+        const results = await Promise.all(ids.map(id => user ? productService.getPostById(id) : getPublicProductById(id)));
         if (!cancelled && version.current === requestVersion) {
           setProducts(results.map((item, index) => item ? { ...item, id: ids[index] } : null)
-            .filter((item): item is Product & { id: string } => Boolean(item && item.postType !== 'BUY')).slice(0, 6));
+            .filter(item => Boolean(item && ('postType' in item ? item.postType !== 'BUY' : true))).slice(0, 6) as Array<(Product & { id: string }) | HomeProduct>);
           setError(false);
         }
       } catch (cause) {
@@ -54,16 +55,16 @@ export default function RecentlyViewed() {
       }
     };
     void load();
-    const onStorage = (event: StorageEvent) => { if (event.key === recentProductsKey(user.uid) || event.key === null) void load(); };
+    const onStorage = (event: StorageEvent) => { if (event.key === recentProductsKey(ownerId) || event.key === null) void load(); };
     window.addEventListener('storage', onStorage);
     return () => { cancelled = true; window.removeEventListener('storage', onStorage); };
   }, [user?.uid]);
-  if (!user || owner !== user.uid || (!error && !products.length)) return null;
+  if (owner !== (user?.uid || 'guest') || (!error && !products.length)) return null;
   return <section className={styles.section} aria-labelledby="recent-heading">
     <div className={styles.heading}><h2 id="recent-heading">Recently viewed</h2>
       <button type="button" onClick={() => {
         try {
-          window.localStorage.removeItem(recentProductsKey(user.uid));
+          window.localStorage.removeItem(recentProductsKey(user?.uid || 'guest'));
           version.current++;
           setProducts([]);
           setError(false);
@@ -73,7 +74,7 @@ export default function RecentlyViewed() {
           setClearError(true);
         }
       }}>Clear history</button></div>
-    <p>Saved on this device for your account. Up to six recent products.</p>
+    <p>Saved on this device {user ? 'for your account' : 'for this browser'}. Up to six recent products.</p>
     {error && <p role="alert">Unable to load browsing history. Refresh to retry, or clear history to reset it.</p>}
     {clearError && <p role="alert">Unable to clear history. Check your browser storage settings.</p>}
     <div className={styles.products}>{products.map(product => <Link href={`/${encodeURIComponent(product.id)}`} key={product.id} className={styles.product}>
