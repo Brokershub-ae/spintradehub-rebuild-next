@@ -1546,6 +1546,28 @@ body {
   }
 }
 
+.turnstile-field {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.turnstile-field small {
+  color: #475569;
+  font-size: 12px;
+}
+
+.turnstile-field [role="alert"] {
+  margin: 0;
+  color: #991b1b;
+  font-size: 13px;
+}
+
+.turnstile-field iframe {
+  max-width: 100%;
+}
+
 /* Badge Styles */
 .badge {
   display: inline-block;

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/lib/firebase-service';
 import Link from 'next/link';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function SignupPage() {
   const [fullName, setFullName] = useState('');
@@ -16,6 +17,8 @@ export default function SignupPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [challengeKey, setChallengeKey] = useState(0);
   const router = useRouter();
 
   const countries = [
@@ -35,6 +38,13 @@ export default function SignupPage() {
       if (!fullName || !username || !email || !phone || !country || !role || !password) {
         throw new Error('Please fill in all fields');
       }
+      if (!turnstileToken) throw new Error('Complete the security verification');
+      const verification = await fetch('/api/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: turnstileToken, action: 'signup' }),
+      });
+      if (!verification.ok) throw new Error('Security verification expired. Please try again.');
 
       await authService.signup(email, password, {
         name: fullName,
@@ -50,6 +60,8 @@ export default function SignupPage() {
       setError(err.message || 'Signup failed');
     } finally {
       setLoading(false);
+      setTurnstileToken('');
+      setChallengeKey(key => key + 1);
     }
   };
 
@@ -123,7 +135,8 @@ export default function SignupPage() {
                 </div>
               </div>
 
-              <button type="submit" disabled={loading} style={{ width: '100%', minHeight: 48, backgroundColor: '#FF8C00', color: '#111827', fontWeight: 'bold', padding: '12px 16px', borderRadius: '12px', border: 'none', cursor: 'pointer', fontSize: '16px', marginTop: '8px', opacity: loading ? 0.6 : 1 }}>
+              <TurnstileWidget action="signup" onToken={setTurnstileToken} resetKey={challengeKey} />
+              <button type="submit" disabled={loading || !turnstileToken} style={{ width: '100%', minHeight: 48, backgroundColor: '#FF8C00', color: '#111827', fontWeight: 'bold', padding: '12px 16px', borderRadius: '12px', border: 'none', cursor: 'pointer', fontSize: '16px', marginTop: '8px', opacity: loading || !turnstileToken ? 0.6 : 1 }}>
                 {loading ? 'Creating Account...' : 'Create Account'}
               </button>
             </form>

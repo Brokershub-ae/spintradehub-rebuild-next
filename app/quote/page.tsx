@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 const initialForm = {
   company: '',
@@ -32,6 +33,8 @@ export default function QuickQuotePage() {
   const { user } = useAuth();
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [challengeKey, setChallengeKey] = useState(0);
 
   const totals = useMemo(() => {
     const quantity = Math.max(0, Number(form.quantity) || 0);
@@ -79,12 +82,17 @@ export default function QuickQuotePage() {
           subject: `[Rough Quote] ${form.item} — ${form.company}`,
           body: quoteText,
           replyTo: form.email,
+          turnstileToken,
+          turnstileAction: 'quick_quote',
         }),
       });
       if (!response.ok) throw new Error('Request failed');
       setStatus('sent');
     } catch {
       setStatus('error');
+    } finally {
+      setTurnstileToken('');
+      setChallengeKey(key => key + 1);
     }
   };
 
@@ -165,7 +173,8 @@ export default function QuickQuotePage() {
           </dl>
           <p className="quickQuoteNotice">This is an estimate for discussion only. It is not a supplier invoice, binding offer, stock guarantee or tax calculation.</p>
           {!user && <p className="quickQuoteNotice">You can prepare and submit this request without signing in.</p>}
-          <button type="button" disabled={!complete || status === 'sending'} onClick={() => document.querySelector<HTMLFormElement>('.quickQuoteForm')?.requestSubmit()}>
+          <TurnstileWidget action="quick_quote" onToken={setTurnstileToken} resetKey={challengeKey} />
+          <button type="button" disabled={!complete || !turnstileToken || status === 'sending'} onClick={() => document.querySelector<HTMLFormElement>('.quickQuoteForm')?.requestSubmit()}>
             {status === 'sending' ? 'Sending request…' : 'Send rough quote request'}
           </button>
           <button type="button" disabled={!complete} onClick={() => window.print()}>Print quote</button>

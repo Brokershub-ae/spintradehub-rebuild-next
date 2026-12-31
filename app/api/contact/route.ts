@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { verifyTurnstileToken } from '@/lib/turnstile';
 
 const EMAIL_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
@@ -8,7 +9,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'email-not-configured' }, { status: 503 });
   }
 
-  let payload: { subject?: unknown; body?: unknown; replyTo?: unknown };
+  let payload: { subject?: unknown; body?: unknown; replyTo?: unknown; turnstileToken?: unknown; turnstileAction?: unknown };
   try {
     payload = await request.json();
   } catch {
@@ -18,8 +19,22 @@ export async function POST(request: Request) {
   const subject = String(payload.subject ?? '').trim().slice(0, 200);
   const body = String(payload.body ?? '').trim().slice(0, 10000);
   const replyTo = String(payload.replyTo ?? '').trim().slice(0, 200);
+  const turnstileAction = String(payload.turnstileAction ?? '').trim();
+  if (!['contact', 'brand_request', 'quick_quote'].includes(turnstileAction)) {
+    return NextResponse.json({ error: 'invalid-action' }, { status: 400 });
+  }
   if (!subject || !body) {
     return NextResponse.json({ error: 'missing-fields' }, { status: 400 });
+  }
+
+  try {
+    const verification = await verifyTurnstileToken(payload.turnstileToken, request.headers.get('cf-connecting-ip'), turnstileAction);
+    if (!verification.success) {
+      return NextResponse.json({ error: 'verification-failed', codes: verification.error_codes ?? [] }, { status: 403 });
+    }
+  } catch (error) {
+    console.error('Contact Turnstile verification failed:', error);
+    return NextResponse.json({ error: 'verification-unavailable' }, { status: 503 });
   }
 
   const response = await fetch('https://api.resend.com/emails', {

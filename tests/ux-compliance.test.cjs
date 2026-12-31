@@ -110,3 +110,22 @@ test('WCAG claim is transparent and backed by axe-core dependency', () => {
   assert.match(statement, /WCAG 2\.1 Level AA/);
   assert.ok(packageJson.devDependencies['axe-core']);
 });
+
+test('public mutation forms use server-verified Cloudflare Turnstile', () => {
+  const contactApi = read('app/api/contact/route.ts');
+  const verifyApi = read('app/api/turnstile/verify/route.ts');
+  const widget = read('components/TurnstileWidget.tsx');
+  const contact = read('app/contact/page.tsx');
+  const quote = read('app/quote/page.tsx');
+  const login = read('app/login/page.tsx');
+  const signup = read('app/signup/page.tsx');
+  assert.match(contactApi, /verifyTurnstileToken/);
+  assert.match(contactApi, /turnstileToken/);
+  assert.match(verifyApi, /verification-failed/);
+  assert.match(widget, /challenges\.cloudflare\.com\/turnstile/);
+  assert.match(contact, /action="contact"/);
+  assert.match(contact, /action="brand_request"/);
+  assert.match(quote, /action="quick_quote"/);
+  assert.match(login, /\/api\/turnstile\/verify/);
+  assert.match(signup, /\/api\/turnstile\/verify/);
+});

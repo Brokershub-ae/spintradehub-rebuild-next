@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { authService } from '@/lib/firebase-service';
 import { useAuth } from '@/lib/auth-context';
 import Link from 'next/link';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -14,6 +15,8 @@ export default function LoginPage() {
   const [notice, setNotice] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginAttempted, setLoginAttempted] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [challengeKey, setChallengeKey] = useState(0);
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const returnUrl = () => {
@@ -35,11 +38,20 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      if (!turnstileToken) throw new Error('Complete the security verification');
+      const verification = await fetch('/api/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: turnstileToken, action: 'login' }),
+      });
+      if (!verification.ok) throw new Error('Security verification expired. Please try again.');
       await authService.login(email, password);
       setLoginAttempted(true);
     } catch (err: any) {
       setError(err.message || 'Login failed');
       setLoading(false);
+      setTurnstileToken('');
+      setChallengeKey(key => key + 1);
     }
   };
 
@@ -51,10 +63,19 @@ export default function LoginPage() {
       return;
     }
     try {
+      if (!turnstileToken) throw new Error('Complete the security verification first.');
+      const verification = await fetch('/api/turnstile/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: turnstileToken, action: 'login' }),
+      });
+      if (!verification.ok) throw new Error('Security verification expired. Please try again.');
       await authService.resetPassword(email.trim());
       setNotice('Password reset email sent. Check your inbox and spam folder.');
     } catch (err: any) {
       setError(err.message || 'Unable to send the password reset email.');
+      setTurnstileToken('');
+      setChallengeKey(key => key + 1);
     }
   };
 
@@ -138,9 +159,10 @@ export default function LoginPage() {
                 <button type="button" onClick={handlePasswordReset} style={{ minHeight: '44px', background: 'none', border: 'none', color: '#0056D2', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Forgot password?</button>
               </div>
 
+              <TurnstileWidget action="login" onToken={setTurnstileToken} resetKey={challengeKey} />
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !turnstileToken}
                 style={{ width: '100%', minHeight: '48px', backgroundColor: '#FF8C00', color: '#111827', fontWeight: '700', padding: '12px 16px', borderRadius: '12px', border: 'none', cursor: 'pointer', fontSize: '15px', opacity: loading ? 0.6 : 1 }}
                 onMouseOver={(e) => !loading && (e.currentTarget.style.background = '#E67E00')}
                 onMouseOut={(e) => (e.currentTarget.style.background = '#FF8C00')}

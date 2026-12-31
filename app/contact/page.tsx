@@ -2,10 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import TurnstileWidget from '@/components/TurnstileWidget';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState<'' | 'sent' | 'mailto'>('');
+  const [contactToken, setContactToken] = useState('');
+  const [contactChallengeKey, setContactChallengeKey] = useState(0);
+  const [contactError, setContactError] = useState('');
   const [brandData, setBrandData] = useState({
     brandName: '',
     category: '',
@@ -17,30 +21,43 @@ export default function ContactPage() {
     description: '',
   });
   const [brandSubmitted, setBrandSubmitted] = useState<'' | 'sent' | 'mailto'>('');
+  const [brandToken, setBrandToken] = useState('');
+  const [brandChallengeKey, setBrandChallengeKey] = useState(0);
+  const [brandError, setBrandError] = useState('');
 
-  const sendViaApi = async (subject: string, body: string, replyTo: string) => {
+  const sendViaApi = async (subject: string, body: string, replyTo: string, turnstileToken: string, turnstileAction: string) => {
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject, body, replyTo }),
+        body: JSON.stringify({ subject, body, replyTo, turnstileToken, turnstileAction }),
       });
-      return res.ok;
+      return { ok: res.ok, status: res.status, error: (await res.json().catch(() => ({})))?.error as string | undefined };
     } catch {
-      return false;
+      return { ok: false, status: 0, error: 'network-error' };
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setContactError('');
+    if (!contactToken) {
+      setContactError('Complete the security verification before sending.');
+      return;
+    }
     const subject = `[Contact] ${formData.subject}`;
     const body = `Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`;
-    if (await sendViaApi(subject, body, formData.email)) {
+    const result = await sendViaApi(subject, body, formData.email, contactToken, 'contact');
+    if (result.ok) {
       setSubmitted('sent');
+    } else if (result.status === 403) {
+      setContactError('Security verification failed or expired. Please try again.');
     } else {
       window.location.href = `mailto:info@spintradehub.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       setSubmitted('mailto');
     }
+    setContactToken('');
+    setContactChallengeKey(key => key + 1);
     setTimeout(() => {
       setFormData({ name: '', email: '', subject: '', message: '' });
       setSubmitted('');
@@ -49,6 +66,11 @@ export default function ContactPage() {
 
   const handleBrandSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setBrandError('');
+    if (!brandToken) {
+      setBrandError('Complete the security verification before sending.');
+      return;
+    }
     const subject = `[Brand Listing] ${brandData.brandName}`;
     const body = [
       `Brand Name: ${brandData.brandName}`,
@@ -62,12 +84,17 @@ export default function ContactPage() {
       'About the brand:',
       brandData.description,
     ].join('\n');
-    if (await sendViaApi(subject, body, brandData.email)) {
+    const result = await sendViaApi(subject, body, brandData.email, brandToken, 'brand_request');
+    if (result.ok) {
       setBrandSubmitted('sent');
+    } else if (result.status === 403) {
+      setBrandError('Security verification failed or expired. Please try again.');
     } else {
       window.location.href = `mailto:info@spintradehub.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       setBrandSubmitted('mailto');
     }
+    setBrandToken('');
+    setBrandChallengeKey(key => key + 1);
     setTimeout(() => {
       setBrandData({
         brandName: '',
@@ -161,7 +188,9 @@ export default function ContactPage() {
               <input id="contact-subject" type="text" value={formData.subject} onChange={(e) => setFormData({...formData, subject: e.target.value})} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
               <label className="label" htmlFor="contact-message">Message</label>
               <textarea id="contact-message" value={formData.message} onChange={(e) => setFormData({...formData, message: e.target.value})} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box', minHeight: '120px', fontFamily: 'inherit' }} />
-              <button type="submit" style={{ minHeight: '48px', padding: '10px 16px', backgroundColor: '#FF8C00', color: '#111827', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: '700', transition: 'all 200ms' }}>
+              <TurnstileWidget action="contact" onToken={setContactToken} resetKey={contactChallengeKey} />
+              {contactError && <p role="alert" style={{ color: '#991b1b', margin: 0 }}>{contactError}</p>}
+              <button type="submit" disabled={!contactToken} style={{ minHeight: '48px', padding: '10px 16px', backgroundColor: '#FF8C00', color: '#111827', border: 'none', borderRadius: '8px', cursor: contactToken ? 'pointer' : 'not-allowed', fontSize: '15px', fontWeight: '700', transition: 'all 200ms', opacity: contactToken ? 1 : 0.55 }}>
                 {submitted === 'sent' ? '✓ Message Sent!' : submitted === 'mailto' ? '✓ Opening your email app...' : 'Send Message'}
               </button>
             </form>
@@ -188,7 +217,9 @@ export default function ContactPage() {
                 <input id="brand-phone" type="tel" autoComplete="tel" value={brandData.phone} onChange={(e) => setBrandData({ ...brandData, phone: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' }} />
                 <label className="label" htmlFor="brand-description">About your brand</label>
                 <textarea id="brand-description" value={brandData.description} onChange={(e) => setBrandData({ ...brandData, description: e.target.value })} required style={{ padding: '12px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box', minHeight: '100px', fontFamily: 'inherit' }} />
-                <button type="submit" style={{ minHeight: '48px', padding: '10px 16px', backgroundColor: '#0056D2', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '15px', fontWeight: '700', transition: 'all 200ms' }}>
+                <TurnstileWidget action="brand_request" onToken={setBrandToken} resetKey={brandChallengeKey} />
+                {brandError && <p role="alert" style={{ color: '#991b1b', margin: 0 }}>{brandError}</p>}
+                <button type="submit" disabled={!brandToken} style={{ minHeight: '48px', padding: '10px 16px', backgroundColor: '#0056D2', color: 'white', border: 'none', borderRadius: '8px', cursor: brandToken ? 'pointer' : 'not-allowed', fontSize: '15px', fontWeight: '700', transition: 'all 200ms', opacity: brandToken ? 1 : 0.55 }}>
                   {brandSubmitted === 'sent' ? '✓ Request Sent!' : brandSubmitted === 'mailto' ? '✓ Opening your email app...' : 'Submit Brand Request'}
                 </button>
               </form>
