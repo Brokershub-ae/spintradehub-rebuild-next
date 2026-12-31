@@ -27,9 +27,17 @@ function writeValue(key: string, value: string) {
   }
 }
 
+function readLanguageCookie(): SiteLanguage | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const match = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('sth-language='));
+  const value = match?.slice('sth-language='.length);
+  return value as SiteLanguage | undefined;
+}
+
 export function readPreferences() {
+  const storedLanguage = readValue<SiteLanguage>(LANGUAGE_KEY, 'en');
   return {
-    language: readValue<SiteLanguage>(LANGUAGE_KEY, 'en'),
+    language: readLanguageCookie() || storedLanguage,
     theme: readValue<SiteTheme>(THEME_KEY, 'light'),
     currency: readValue<SiteCurrency>(CURRENCY_KEY, 'AED'),
   };
@@ -41,6 +49,7 @@ export function savePreferences(preferences: {
   currency: SiteCurrency;
 }) {
   writeValue(LANGUAGE_KEY, preferences.language);
+  document.cookie = `sth-language=${preferences.language};path=/;max-age=31536000;SameSite=Lax`;
   writeValue(THEME_KEY, preferences.theme);
   writeValue(CURRENCY_KEY, preferences.currency);
   window.dispatchEvent(new CustomEvent('sth:preferences', { detail: preferences }));
