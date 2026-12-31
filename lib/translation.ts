@@ -58,6 +58,13 @@ export function isRtlLanguage(language: SiteLanguage) {
 export function setTranslationCookies(language: SiteLanguage) {
   const value = `/en/${language}`;
   const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
+  document.cookie = 'googtrans=;path=/;max-age=0;SameSite=Lax';
+  document.cookie = 'googtrans=;path=/;domain=.spintradehub.com;max-age=0;SameSite=Lax';
+  try {
+    document.cookie = `googtrans=;domain=${window.location.hostname};path=/;max-age=0;SameSite=Lax`;
+  } catch {
+    // Host-only cleanup remains in place when domain cookies are unavailable.
+  }
   document.cookie = `googtrans=${value};path=/;expires=${expires};SameSite=Lax`;
   try {
     document.cookie = `googtrans=${value};domain=${window.location.hostname};path=/;expires=${expires};SameSite=Lax`;
