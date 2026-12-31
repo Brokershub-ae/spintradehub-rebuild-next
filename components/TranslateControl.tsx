@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { isRtlLanguage, readTranslationCookie, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
+import { isRtlLanguage, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
 import { readPreferences, savePreferences, type SiteLanguage } from '@/lib/site-preferences';
 import { trackEvent } from '@/lib/web-analytics';
 
@@ -13,7 +13,7 @@ export default function TranslateControl() {
 
   useEffect(() => {
     const stored = readPreferences();
-    const preference = readTranslationCookie() || stored.language;
+    const preference = stored.language;
     setLanguage(preference);
     savePreferences({ ...stored, language: preference });
     setTranslationCookies(preference);

@@ -115,7 +115,7 @@ export function initializeGoogleTranslation() {
       { pageLanguage: 'en', includedLanguages: TRANSLATION_CODES, autoDisplay: false },
       'google_translate_host'
     );
-    applyGoogleLanguage(readTranslationCookie() || (window.localStorage.getItem('sth-language') as SiteLanguage) || 'en');
+    applyGoogleLanguage((window.localStorage.getItem('sth-language') as SiteLanguage) || 'en');
     return;
   }
   if (document.getElementById('google-translate-script')) return;
