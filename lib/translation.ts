@@ -66,20 +66,23 @@ export function readTranslationCookie(): SiteLanguage | undefined {
 
 export function setTranslationCookies(language: SiteLanguage) {
   const value = `/en/${language}`;
-  const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toUTCString();
-  document.cookie = 'googtrans=;path=/;max-age=0;SameSite=Lax';
-  document.cookie = 'googtrans=;path=/;domain=.spintradehub.com;max-age=0;SameSite=Lax';
-  try {
-    document.cookie = `googtrans=;domain=${window.location.hostname};path=/;max-age=0;SameSite=Lax`;
-  } catch {
-    // Host-only cleanup remains in place when domain cookies are unavailable.
-  }
-  document.cookie = `googtrans=${value};path=/;expires=${expires};SameSite=Lax`;
-  try {
-    document.cookie = `googtrans=${value};domain=${window.location.hostname};path=/;expires=${expires};SameSite=Lax`;
-  } catch {
-    // The path cookie remains authoritative if a browser rejects a domain cookie.
-  }
+  const hostname = window.location.hostname;
+  const rootDomain = hostname.replace(/^www\./, '');
+  const scopes = [
+    '',
+    `domain=${hostname}`,
+    `domain=.${hostname}`,
+    `domain=${rootDomain}`,
+    `domain=.${rootDomain}`,
+  ];
+  scopes.forEach(scope => {
+    const suffix = scope ? `;${scope}` : '';
+    document.cookie = `googtrans=;path=/;max-age=0${suffix};SameSite=Lax`;
+  });
+  scopes.forEach(scope => {
+    const suffix = scope ? `;${scope}` : '';
+    document.cookie = `googtrans=${value};path=/${suffix};SameSite=Lax`;
+  });
 }
 
 export function applyGoogleLanguage(language: SiteLanguage) {
