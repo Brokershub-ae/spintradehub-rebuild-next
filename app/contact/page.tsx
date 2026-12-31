@@ -198,15 +198,15 @@ export default function ContactPage() {
       </div>
 
       <nav style={{ position: 'fixed', bottom: 0, left: 0, right: 0, backgroundColor: 'white', boxShadow: '0 -2px 8px rgba(0,0,0,0.1)', display: 'flex', justifyContent: 'space-around', padding: '8px 0', zIndex: 20 }}>
-        <Link href="/" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px' }}>
+        <Link href="/" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#475569', fontSize: '12px' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>🏠</span>
           <span>Home</span>
         </Link>
-        <Link href="/faq" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px' }}>
+        <Link href="/faq" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#475569', fontSize: '12px' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>❓</span>
           <span>FAQ</span>
         </Link>
-        <Link href="/about" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px' }}>
+        <Link href="/about" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#475569', fontSize: '12px' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>ℹ️</span>
           <span>About</span>
         </Link>

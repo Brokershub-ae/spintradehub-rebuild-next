@@ -1250,6 +1250,302 @@ body {
   }
 }
 
+.quickQuotePage {
+  min-height: 100vh;
+  padding: 48px 20px 120px;
+  background: radial-gradient(circle at top right, rgba(0, 86, 210, .12), transparent 32rem), #f4f7fb;
+  color: #0f172a;
+}
+
+.quickQuoteHeader {
+  max-width: 1160px;
+  margin: 0 auto 28px;
+}
+
+.quickQuoteHeader > a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: #12438a;
+  font-weight: 700;
+}
+
+.quickQuoteHeader > p {
+  margin: 24px 0 8px;
+  color: #0056d2;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.quickQuoteHeader h1 {
+  max-width: 760px;
+  margin: 0 0 12px;
+  font-size: clamp(34px, 5vw, 58px);
+  line-height: 1.02;
+}
+
+.quickQuoteHeader > span {
+  display: block;
+  max-width: 760px;
+  color: #475569;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.quickQuoteLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 28px;
+  max-width: 1160px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.quickQuoteForm,
+.quickQuoteSummary {
+  border: 1px solid #dbe4ee;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, .07);
+}
+
+.quickQuoteForm fieldset {
+  display: grid;
+  gap: 9px;
+  padding: 28px;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.quickQuoteForm fieldset:last-child {
+  border-bottom: 0;
+}
+
+.quickQuoteForm legend {
+  width: 100%;
+  padding: 0 0 18px;
+  color: #0f172a;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.quickQuoteForm label {
+  margin-top: 6px;
+  color: #334155;
+  font-weight: 700;
+}
+
+.quickQuoteForm label span {
+  font-weight: 400;
+}
+
+.quickQuoteForm input,
+.quickQuoteForm select,
+.quickQuoteForm textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #b7c4d3;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+}
+
+.quickQuoteForm textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.quickQuoteForm input:focus,
+.quickQuoteForm select:focus,
+.quickQuoteForm textarea:focus,
+.quickQuoteSummary button:focus-visible,
+.quickQuoteSummary summary:focus-visible {
+  outline: 3px solid #f2b51d;
+  outline-offset: 2px;
+}
+
+.quickQuoteInline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.quickQuoteInline > div {
+  display: grid;
+  gap: 9px;
+}
+
+.quickQuoteSummary {
+  position: sticky;
+  top: 18px;
+  padding: 28px;
+}
+
+.quickQuoteSummary > p:first-child {
+  color: #0056d2;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.quickQuoteSummary h2 {
+  margin: 3px 0 24px;
+  font-size: 30px;
+}
+
+.quickQuoteSummary dl {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.quickQuoteSummary dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.quickQuoteSummary dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.quickQuoteSummary .quickQuoteTotal {
+  padding-top: 14px;
+  border-top: 2px solid #0f172a;
+  font-size: 20px;
+}
+
+.quickQuoteNotice {
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff7dc;
+  color: #634b00;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.quickQuoteSummary button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #0056d2;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.quickQuoteSummary button:not(:first-of-type) {
+  border: 1px solid #b7c4d3;
+  background: #fff;
+  color: #12438a;
+}
+
+.quickQuoteSummary button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.quickQuoteSummary [role="status"] {
+  color: #166534;
+  font-weight: 700;
+}
+
+.quickQuoteSummary [role="alert"] {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.quickQuoteSummary small {
+  display: block;
+  margin-top: 14px;
+  color: #64748b;
+}
+
+.quickQuotePreview {
+  margin-top: 16px;
+}
+
+.quickQuotePreview summary {
+  min-height: 44px;
+  padding: 11px 0;
+  cursor: pointer;
+  color: #12438a;
+  font-weight: 700;
+}
+
+.quickQuotePreview pre {
+  overflow: auto;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-family: var(--font-body), sans-serif;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 900px) {
+  .quickQuoteLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .quickQuoteSummary {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .quickQuotePage {
+    padding: 24px 12px 100px;
+  }
+
+  .quickQuoteForm fieldset,
+  .quickQuoteSummary {
+    padding: 20px;
+  }
+
+  .quickQuoteInline {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .quickQuotePage {
+    padding: 0;
+    background: #fff;
+  }
+
+  .quickQuoteHeader > a,
+  .quickQuoteForm,
+  .quickQuoteSummary button,
+  .quickQuotePreview summary,
+  .quickQuoteSummary > p:first-child {
+    display: none !important;
+  }
+
+  .quickQuoteLayout {
+    display: block;
+  }
+
+  .quickQuoteSummary {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .quickQuotePreview,
+  .quickQuotePreview > pre {
+    display: block !important;
+  }
+}
+
 /* Badge Styles */
 .badge {
   display: inline-block;

@@ -89,3 +89,24 @@ test('global translation control exposes forty languages and RTL support', () =>
   assert.match(experience, /initializeDynamicTranslation/);
   assert.ok(fs.existsSync(path.join(root, 'app', 'api', 'translate', 'route.ts')));
 });
+
+test('quick quote is an explicit quotation workflow rather than listing creation', () => {
+  const experience = read('components/SiteExperience.tsx');
+  const quote = read('app/quote/page.tsx');
+  assert.match(experience, /href="\/quote"/);
+  assert.doesNotMatch(experience, /quick-quote-button" href="\/create-post"/);
+  assert.match(quote, /Rough quotation calculator/);
+  assert.match(quote, /not invent supplier pricing/);
+  assert.match(quote, /window\.print/);
+  assert.match(quote, /role="status"/);
+  assert.match(quote, /role="alert"/);
+});
+
+test('WCAG claim is transparent and backed by axe-core dependency', () => {
+  const statement = read('app/accessibility/page.tsx');
+  const packageJson = JSON.parse(read('package.json'));
+  assert.match(statement, /not an independent certification/);
+  assert.match(statement, /Report an accessibility issue/);
+  assert.match(statement, /WCAG 2\.1 Level AA/);
+  assert.ok(packageJson.devDependencies['axe-core']);
+});

@@ -664,7 +664,7 @@ function FeedPageContent() {
 
       <div className="feedLayout">
         <aside className="feedSidebar">
-          <Link href="/create-post" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px 16px', backgroundColor: '#FF8C00', color: 'white', borderRadius: '10px', textDecoration: 'none', fontSize: '14px', fontWeight: '700' }}>
+          <Link href="/create-post" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '12px 16px', backgroundColor: '#FF8C00', color: '#111827', borderRadius: '10px', textDecoration: 'none', fontSize: '14px', fontWeight: '700' }}>
             ➕ New Post
           </Link>
           <div className="feedGroup">
@@ -683,7 +683,7 @@ function FeedPageContent() {
           </div>
           <div className="feedGroup">
             <span className="feedLabel">Sort by</span>
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #E0E0E0', fontSize: '13px', backgroundColor: 'white', cursor: 'pointer', width: '100%' }}>
+            <select aria-label="Sort products" value={sortBy} onChange={(e) => setSortBy(e.target.value)} style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #E0E0E0', fontSize: '13px', backgroundColor: 'white', cursor: 'pointer', width: '100%' }}>
               <option value="newest">Newest First</option>
               <option value="price-low">Price: Low to High</option>
               <option value="price-high">Price: High to Low</option>
@@ -691,7 +691,7 @@ function FeedPageContent() {
           </div>
           <div className="feedGroup">
             <span className="feedLabel">Country</span>
-            <select value={locationScope} onChange={(e) => updateFilter('country', e.target.value === 'All Countries' ? '' : e.target.value)} style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #E0E0E0', fontSize: '13px', backgroundColor: 'white', cursor: 'pointer', width: '100%' }}>
+            <select aria-label="Filter by country" value={locationScope} onChange={(e) => updateFilter('country', e.target.value === 'All Countries' ? '' : e.target.value)} style={{ padding: '10px 12px', borderRadius: '8px', border: '1px solid #E0E0E0', fontSize: '13px', backgroundColor: 'white', cursor: 'pointer', width: '100%' }}>
               {availableCountryOptions.map((country) => (
                 <option key={country} value={country}>{country}</option>
               ))}
@@ -857,7 +857,7 @@ function FeedPageContent() {
                           );
                         }
                         return (
-                          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#999', fontSize: '12px', fontWeight: '600', backgroundColor: '#F5F5F5', gap: '8px' }}>
+                          <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: '#64748b', fontSize: '12px', fontWeight: '600', backgroundColor: '#F5F5F5', gap: '8px' }}>
                             <span style={{ fontSize: '32px' }}>📦</span>
                             <span>{product.category || 'Product'}</span>
                           </div>
@@ -872,7 +872,7 @@ function FeedPageContent() {
                       </div>
                       <h3 style={{ fontSize: '14px', fontWeight: '600', color: '#333', margin: '0 0 8px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{product.productName}</h3>
                       <ProductSpecifications product={{ ...product, pdfUri: undefined }} />
-                      <div style={{ fontSize: '12px', color: '#999', margin: '0 0 8px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                      <div style={{ fontSize: '12px', color: '#64748b', margin: '0 0 8px 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                         {String(product.description || '').split('\n').filter(Boolean).map((line: string, index: number) => (
                           <div key={`${product.id}-${index}`} style={{ marginBottom: '2px' }}>
                             {line.trim().startsWith('•') || line.trim().startsWith('-') ? line.trim() : `• ${line.trim()}`}
@@ -881,12 +881,12 @@ function FeedPageContent() {
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px' }}>
                         <span style={{ fontSize: '16px', fontWeight: 'bold', color: '#0056D2' }}><DisplayPrice value={product.price} fallback="Contact seller" /></span>
-                        <span style={{ fontSize: '11px', color: '#999' }}>{product.category}</span>
+                        <span style={{ fontSize: '11px', color: '#64748b' }}>{product.category}</span>
                       </div>
-                      <div style={{ fontSize: '11px', color: '#999', marginTop: '4px' }}>By {getCreatorDisplayLabel(product)}</div>
+                      <div style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>By {getCreatorDisplayLabel(product)}</div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '4px', color: '#FF8C00', fontSize: '12px' }}>
                         {'⭐'.repeat(Math.round(product.rating || 0))}
-                        <span style={{ color: '#999', marginLeft: '4px' }}>({product.reviewCount || 0} reviews)</span>
+                        <span style={{ color: '#64748b', marginLeft: '4px' }}>({product.reviewCount || 0} reviews)</span>
                       </div>
                     </div>
                   </Link>
@@ -1311,7 +1311,7 @@ function FeedPageContent() {
       `}</style>
 
       <nav style={{ position: 'fixed', bottom: 0, left: 0, right: 0, backgroundColor: 'white', boxShadow: '0 -2px 8px rgba(0,0,0,0.1)', display: 'flex', justifyContent: 'space-around', padding: '8px 0', zIndex: 20 }}>
-        <Link href="/" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px' }}>
+        <Link href="/" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#475569', fontSize: '12px' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>🏠</span>
           <span>Home</span>
         </Link>
@@ -1319,7 +1319,7 @@ function FeedPageContent() {
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>📦</span>
           <span>Feed</span>
         </Link>
-        <Link href="/messages" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px', position: 'relative' }}>
+        <Link href="/messages" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#475569', fontSize: '12px', position: 'relative' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px', position: 'relative' }}>
             💬
             {unreadMessageCount > 0 && (
@@ -1330,11 +1330,11 @@ function FeedPageContent() {
           </span>
           <span>Messages</span>
         </Link>
-        <Link href="/network" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px' }}>
+        <Link href="/network" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#475569', fontSize: '12px' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>🤝</span>
           <span>Network</span>
         </Link>
-        <Link href="/profile" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#999', fontSize: '12px' }}>
+        <Link href="/profile" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '12px', textDecoration: 'none', color: '#475569', fontSize: '12px' }}>
           <span style={{ fontSize: '24px', marginBottom: '4px' }}>👤</span>
           <span>Profile</span>
         </Link>

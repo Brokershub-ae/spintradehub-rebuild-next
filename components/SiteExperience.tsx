@@ -11,9 +11,9 @@ import { applyGoogleLanguage, initializeDynamicTranslation, initializeGoogleTran
 export default function SiteExperience() {
   const pathname = usePathname();
   const staticRoutes = new Set([
-    '/', '/about', '/analytics', '/brand-partners', '/chatbot', '/compare', '/contact', '/create-post',
+    '/', '/about', '/accessibility', '/analytics', '/brand-partners', '/chatbot', '/compare', '/contact', '/create-post',
     '/dashboard', '/documents', '/faq', '/features', '/feed', '/login', '/messages', '/network',
-    '/notifications', '/orders', '/profile', '/reviews', '/seller-dashboard', '/settings', '/signup',
+    '/notifications', '/orders', '/profile', '/quote', '/reviews', '/seller-dashboard', '/settings', '/signup',
     '/terms', '/wishlist',
   ]);
   const isProductPage = Boolean(pathname && /^\/[^/]+$/.test(pathname) && !staticRoutes.has(pathname));
@@ -71,7 +71,7 @@ export default function SiteExperience() {
   return (
     <>
       <div id="google_translate_host" aria-hidden="true" />
-      {pathname !== '/create-post' && !isProductPage && <Link className="quick-quote-button" href="/create-post">＋ Quick quote</Link>}
+      {pathname !== '/quote' && !isProductPage && <Link className="quick-quote-button" href="/quote">＋ Quick quote</Link>}
       <button className="site-tools-button" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         ⚙️ <span>Display</span>
       </button>
@@ -100,6 +100,7 @@ export default function SiteExperience() {
           </label>
           <small>USD uses an indicative conversion. Supplier quotations remain authoritative.</small>
           <Link href="/compare" onClick={() => setOpen(false)}>Compare products ({compareCount}/4)</Link>
+          <Link href="/accessibility" onClick={() => setOpen(false)}>WCAG accessibility statement</Link>
         </aside>
       )}
       {!cookieConsent && (

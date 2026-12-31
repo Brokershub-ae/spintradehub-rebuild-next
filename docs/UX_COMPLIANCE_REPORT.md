@@ -73,6 +73,7 @@ Scores describe implemented evidence, not certification by an external laborator
 ```text
 npm run test:ux
 node --test tests/home-ratings.test.cjs
+npm run audit:a11y
 npm run build
 ```
 
@@ -103,6 +104,12 @@ Automated browser matrix completed 2026-12-31:
 | 1280×800 at 200% CSS zoom | `/feed` | 0 | None |
 
 The chatbot back control is now a labelled 44×44px target. Vertical scrollbar width can make a measured document width smaller than `innerWidth`; that is not horizontal clipping.
+
+## WCAG automation evidence
+
+`npm run audit:a11y` launches Chromium, injects axe-core, checks WCAG 2.0/2.1 A and AA rules on `/`, `/feed`, `/contact`, `/quote` and `/accessibility`, and verifies 320px width behavior for the two new routes. The current browser audit reports zero automated A/AA violations on all five routes.
+
+The public accessibility statement is at `/accessibility`. It is deliberately titled a **self-assessment**, not a certificate, because automated tests cannot replace manual assistive-technology work or an independent audit.
 
 ## Final code-side verdict
 
