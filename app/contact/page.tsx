@@ -50,7 +50,7 @@ export default function ContactPage() {
     const result = await sendViaApi(subject, body, formData.email, contactToken, 'contact');
     if (result.ok) {
       setSubmitted('sent');
-    } else if (result.status === 403) {
+    } else if (result.error === 'verification-failed' || result.error === 'verification-unavailable') {
       setContactError('Security verification failed or expired. Please try again.');
     } else {
       window.location.href = `mailto:info@spintradehub.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -87,7 +87,7 @@ export default function ContactPage() {
     const result = await sendViaApi(subject, body, brandData.email, brandToken, 'brand_request');
     if (result.ok) {
       setBrandSubmitted('sent');
-    } else if (result.status === 403) {
+    } else if (result.error === 'verification-failed' || result.error === 'verification-unavailable') {
       setBrandError('Security verification failed or expired. Please try again.');
     } else {
       window.location.href = `mailto:info@spintradehub.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
