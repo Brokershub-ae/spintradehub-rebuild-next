@@ -129,3 +129,91 @@ export function initializeGoogleTranslation() {
   script.async = true;
   document.head.appendChild(script);
 }
+
+const translatedNodes = new WeakSet<Text>();
+const translatedElements = new WeakSet<Element>();
+let observer: MutationObserver | null = null;
+let translateTimer: number | null = null;
+
+function translationCache(language: SiteLanguage): Record<string, string> {
+  try {
+    return JSON.parse(window.localStorage.getItem(`sth-translations:${language}`) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+async function translateDynamicContent(language: SiteLanguage) {
+  if (language === 'en' || !document.body) return;
+  const textNodes: Text[] = [];
+  const values: string[] = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    const text = node as Text;
+    const value = text.nodeValue?.trim();
+    const parent = text.parentElement;
+    if (!value || value.length > 500 || !/[A-Za-z]{2,}/.test(value) || translatedNodes.has(text)) continue;
+    if (!parent || parent.closest('.translateControl, #google_translate_host, .notranslate, script, style, noscript, font')) continue;
+    textNodes.push(text);
+    values.push(value);
+  }
+
+  const elements = Array.from(document.querySelectorAll<HTMLElement>('[aria-label], [title], [placeholder], [alt]'))
+    .filter(element => !translatedElements.has(element) && !element.closest('.translateControl, #google_translate_host, .notranslate'))
+    .slice(0, 20);
+  const attributes: Array<{ element: HTMLElement; name: string; value: string }> = [];
+  elements.forEach(element => {
+    ['aria-label', 'title', 'placeholder', 'alt'].forEach(name => {
+      const value = element.getAttribute(name)?.trim();
+      if (value && /[A-Za-z]{2,}/.test(value)) attributes.push({ element, name, value });
+    });
+  });
+  attributes.forEach(item => values.push(item.value));
+
+  const unique = Array.from(new Set(values)).slice(0, 40);
+  if (!unique.length) return;
+  const cache = translationCache(language);
+  const missing = unique.filter(value => !cache[value]);
+  if (missing.length) {
+    try {
+      const response = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language, texts: missing }),
+      });
+      if (!response.ok) throw new Error('Dynamic translation unavailable');
+      const data = await response.json();
+      missing.forEach((value, index) => {
+        if (typeof data.translations?.[index] === 'string') cache[value] = data.translations[index];
+      });
+      window.localStorage.setItem(`sth-translations:${language}`, JSON.stringify(cache));
+    } catch (error) {
+      console.warn('Dynamic translation skipped:', error);
+      return;
+    }
+  }
+
+  textNodes.forEach(text => {
+    const original = text.nodeValue?.trim();
+    if (!original || !cache[original]) return;
+    text.nodeValue = text.nodeValue?.replace(original, cache[original]) || cache[original];
+    translatedNodes.add(text);
+  });
+  attributes.forEach(item => {
+    if (cache[item.value]) item.element.setAttribute(item.name, cache[item.value]);
+  });
+  elements.forEach(element => translatedElements.add(element));
+}
+
+export function initializeDynamicTranslation(language: SiteLanguage) {
+  observer?.disconnect();
+  if (language === 'en') return;
+  const schedule = () => {
+    if (translateTimer) window.clearTimeout(translateTimer);
+    translateTimer = window.setTimeout(() => void translateDynamicContent(language), 1200);
+  };
+  observer = new MutationObserver(schedule);
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  schedule();
+}

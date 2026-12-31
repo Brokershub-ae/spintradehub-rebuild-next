@@ -39,9 +39,10 @@ export default function TranslateControl() {
 
   const selected = TRANSLATION_LANGUAGES.find(item => item.code === language) || TRANSLATION_LANGUAGES[0];
   return (
-    <div className="translateControl" ref={panelRef}>
+    <div className="translateControl notranslate" ref={panelRef}>
       <button
         className="translateButton"
+        data-no-translate
         type="button"
         aria-expanded={open}
         aria-haspopup="listbox"

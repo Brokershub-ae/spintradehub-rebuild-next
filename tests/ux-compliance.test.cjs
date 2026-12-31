@@ -86,4 +86,6 @@ test('global translation control exposes forty languages and RTL support', () =>
   assert.match(translation, /initializeGoogleTranslation/);
   assert.match(home, /<TranslateControl \/>/);
   assert.match(experience, /google_translate_host/);
+  assert.match(experience, /initializeDynamicTranslation/);
+  assert.ok(fs.existsSync(path.join(root, 'app', 'api', 'translate', 'route.ts')));
 });

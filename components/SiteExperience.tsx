@@ -6,7 +6,7 @@ import { readCompareProducts } from '@/lib/product-compare';
 import { readPreferences, savePreferences, type SiteCurrency, type SiteLanguage, type SiteTheme } from '@/lib/site-preferences';
 import { trackEvent } from '@/lib/web-analytics';
 import { usePathname } from 'next/navigation';
-import { applyGoogleLanguage, initializeGoogleTranslation, isRtlLanguage, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
+import { applyGoogleLanguage, initializeDynamicTranslation, initializeGoogleTranslation, isRtlLanguage, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
 
 export default function SiteExperience() {
   const pathname = usePathname();
@@ -51,6 +51,7 @@ export default function SiteExperience() {
     }
     initializeGoogleTranslation();
     applyGoogleLanguage(language);
+    initializeDynamicTranslation(language);
   }, [pathname, language]);
 
   const update = (next: { language?: SiteLanguage; theme?: SiteTheme; currency?: SiteCurrency }) => {
