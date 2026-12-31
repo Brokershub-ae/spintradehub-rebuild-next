@@ -154,7 +154,7 @@ async function translateDynamicContent(language: SiteLanguage) {
     const value = text.nodeValue?.trim();
     const parent = text.parentElement;
     if (!value || value.length > 500 || !/[A-Za-z]{2,}/.test(value) || translatedNodes.has(text)) continue;
-    if (!parent || parent.closest('.translateControl, #google_translate_host, .notranslate, script, style, noscript, font')) continue;
+    if (!parent || parent.closest('.translateControl, #google_translate_host, .notranslate, script, style, noscript')) continue;
     textNodes.push(text);
     values.push(value);
   }
