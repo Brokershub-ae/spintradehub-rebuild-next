@@ -13,7 +13,7 @@ export async function verifyTurnstileToken(
   remoteIp?: string | null,
   expectedAction?: string,
 ): Promise<TurnstileVerification> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret) {
     throw new Error('TURNSTILE_SECRET_KEY is not configured');
   }

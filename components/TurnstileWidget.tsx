@@ -18,7 +18,7 @@ type Props = {
   resetKey?: number;
 };
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAHLM4Ql26VlGinjY';
+const SITE_KEY = (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAHLM4Ql26VlGinjY').trim();
 
 export default function TurnstileWidget({ action, onToken, resetKey = 0 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
