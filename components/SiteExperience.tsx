@@ -6,7 +6,7 @@ import { readCompareProducts } from '@/lib/product-compare';
 import { readPreferences, savePreferences, type SiteCurrency, type SiteLanguage, type SiteTheme } from '@/lib/site-preferences';
 import { trackEvent } from '@/lib/web-analytics';
 import { usePathname } from 'next/navigation';
-import { applyGoogleLanguage, initializeGoogleTranslation, isRtlLanguage, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
+import { applyGoogleLanguage, initializeGoogleTranslation, isRtlLanguage, readTranslationCookie, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
 
 export default function SiteExperience() {
   const pathname = usePathname();
@@ -25,10 +25,12 @@ export default function SiteExperience() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const preferences = readPreferences();
+    const storedPreferences = readPreferences();
+    const preferences = { ...storedPreferences, language: readTranslationCookie() || storedPreferences.language };
     setLanguage(preferences.language);
     setTheme(preferences.theme);
     setCurrency(preferences.currency);
+    savePreferences(preferences);
     document.documentElement.lang = preferences.language;
     document.documentElement.dir = isRtlLanguage(preferences.language) ? 'rtl' : 'ltr';
     setTranslationCookies(preferences.language);

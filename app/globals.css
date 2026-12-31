@@ -599,8 +599,14 @@ body[data-theme='dark'] [style*="color: #0f172a"] {
 #google_translate_host,
 .goog-te-banner-frame,
 iframe.goog-te-banner-frame,
+.skiptranslate iframe,
+iframe[src*="translate.google.com"],
 .goog-te-balloon-frame {
-  display: none !important;
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 body {

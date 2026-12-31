@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { isRtlLanguage, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
+import { isRtlLanguage, readTranslationCookie, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
 import { readPreferences, savePreferences, type SiteLanguage } from '@/lib/site-preferences';
 import { trackEvent } from '@/lib/web-analytics';
 
@@ -12,8 +12,10 @@ export default function TranslateControl() {
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const preference = readPreferences().language;
+    const stored = readPreferences();
+    const preference = readTranslationCookie() || stored.language;
     setLanguage(preference);
+    savePreferences({ ...stored, language: preference });
     setTranslationCookies(preference);
     const close = (event: MouseEvent) => {
       if (panelRef.current && !panelRef.current.contains(event.target as Node)) setOpen(false);
