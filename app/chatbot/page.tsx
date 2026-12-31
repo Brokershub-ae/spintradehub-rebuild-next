@@ -149,7 +149,7 @@ What would you like to find or learn today?`,
       <header style={{ background: 'linear-gradient(135deg, #075fc9 0%, #032f78 100%)', boxShadow: '0 4px 12px rgba(0,0,0,0.2)', flexShrink: 0, zIndex: 10 }}>
         <div style={{ padding: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Link href="/feed" style={{ color: 'white', textDecoration: 'none', fontSize: '20px', cursor: 'pointer' }}>←</Link>
+            <Link href="/feed" aria-label="Back to marketplace" style={{ width: '44px', height: '44px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'white', textDecoration: 'none', fontSize: '20px', cursor: 'pointer', borderRadius: '12px', background: 'rgba(255,255,255,.12)' }}>←</Link>
             <div style={{ width: '44px', height: '44px', backgroundColor: '#FF8C00', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px', boxShadow: '0 2px 8px rgba(255,140,0,0.3)' }}>🤖</div>
             <div>
               <h1 style={{ fontSize: '16px', fontWeight: 'bold', color: 'white', margin: 0 }}>SpinBot AI Assistant</h1>
