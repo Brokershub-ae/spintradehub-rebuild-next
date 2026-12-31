@@ -53,7 +53,8 @@ export default function SignupPage() {
     }
   };
 
-  const inputStyle = { width: '100%', padding: '12px 16px', border: '1px solid #E0E0E0', borderRadius: '8px', fontSize: '13px', boxSizing: 'border-box' as const, outline: 'none' };
+  const inputStyle = { width: '100%', minHeight: '48px', padding: '12px 16px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '16px', boxSizing: 'border-box' as const, outline: 'none' };
+  const labelStyle = { display: 'block', color: '#334155', fontWeight: '600', marginBottom: '6px', fontSize: '14px' };
   
   return (
     <div style={{ backgroundColor: '#F5F5F5', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -74,40 +75,40 @@ export default function SignupPage() {
               <p style={{ fontSize: '12px', color: '#999', margin: '8px 0 0 0' }}>Join SpinTradeHub Today</p>
             </div>
 
-            {error && <div style={{ marginBottom: '16px', padding: '12px 16px', backgroundColor: '#FFEBEE', borderRadius: '8px', color: '#C62828', fontSize: '12px' }}>{error}</div>}
+            {error && <div role="alert" style={{ marginBottom: '16px', padding: '12px 16px', backgroundColor: '#FFEBEE', borderRadius: '8px', color: '#991B1B', fontSize: '14px' }}>{error}</div>}
 
             <form onSubmit={handleSignup} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
-                <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '6px', fontSize: '12px' }}>Full Name</label>
-                <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} style={inputStyle} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => (e.currentTarget.style.borderColor = '#E0E0E0')} required disabled={loading} />
+                <label htmlFor="signup-full-name" style={labelStyle}>Full name</label>
+                <input id="signup-full-name" type="text" autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} style={inputStyle} required disabled={loading} />
               </div>
 
               <div>
-                <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '6px', fontSize: '12px' }}>Username</label>
-                <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} style={inputStyle} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => (e.currentTarget.style.borderColor = '#E0E0E0')} required disabled={loading} />
+                <label htmlFor="signup-username" style={labelStyle}>Username</label>
+                <input id="signup-username" type="text" autoComplete="username" minLength={3} value={username} onChange={(e) => setUsername(e.target.value)} style={inputStyle} required disabled={loading} />
               </div>
 
               <div>
-                <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '6px', fontSize: '12px' }}>Email</label>
-                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => (e.currentTarget.style.borderColor = '#E0E0E0')} required disabled={loading} />
+                <label htmlFor="signup-email" style={labelStyle}>Email address</label>
+                <input id="signup-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} style={inputStyle} required disabled={loading} />
               </div>
 
               <div>
-                <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '6px', fontSize: '12px' }}>Phone</label>
-                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => (e.currentTarget.style.borderColor = '#E0E0E0')} required disabled={loading} />
+                <label htmlFor="signup-phone" style={labelStyle}>Phone number</label>
+                <input id="signup-phone" type="tel" autoComplete="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} style={inputStyle} required disabled={loading} />
               </div>
 
               <div>
-                <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '6px', fontSize: '12px' }}>Country/Region</label>
-                <select value={country} onChange={(e) => setCountry(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required disabled={loading}>
+                <label htmlFor="signup-country" style={labelStyle}>Country / region</label>
+                <select id="signup-country" autoComplete="country-name" value={country} onChange={(e) => setCountry(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required disabled={loading}>
                   <option value="">Select a country</option>
                   {countries.map(c => <option key={c} value={c}>{c}</option>)}
                 </select>
               </div>
 
               <div>
-                <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '6px', fontSize: '12px' }}>Role</label>
-                <select value={role} onChange={(e) => setRole(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required disabled={loading}>
+                <label htmlFor="signup-role" style={labelStyle}>Account role</label>
+                <select id="signup-role" value={role} onChange={(e) => setRole(e.target.value)} style={{ ...inputStyle, cursor: 'pointer' }} required disabled={loading}>
                   <option value="">Select a role</option>
                   <option value="supplier">Supplier</option>
                   <option value="buyer">Buyer</option>
@@ -115,14 +116,14 @@ export default function SignupPage() {
               </div>
 
               <div>
-                <label style={{ display: 'block', color: '#333', fontWeight: '600', marginBottom: '6px', fontSize: '12px' }}>Password</label>
+                <label htmlFor="signup-password" style={labelStyle}>Password <span style={{ color: '#64748b', fontWeight: 400 }}>(minimum 8 characters)</span></label>
                 <div style={{ position: 'relative' }}>
-                  <input type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} style={inputStyle} onFocus={(e) => (e.currentTarget.style.borderColor = '#0056D2')} onBlur={(e) => (e.currentTarget.style.borderColor = '#E0E0E0')} required disabled={loading} />
-                  <button type="button" onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', fontSize: '14px' }}>{showPassword ? '🙈' : '👁️'}</button>
+                  <input id="signup-password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} style={{ ...inputStyle, paddingRight: 52 }} required disabled={loading} />
+                  <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)} style={{ position: 'absolute', right: 2, top: '50%', transform: 'translateY(-50%)', width: 44, height: 44, background: 'none', border: 'none', cursor: 'pointer', fontSize: '16px' }}>{showPassword ? '🙈' : '👁️'}</button>
                 </div>
               </div>
 
-              <button type="submit" disabled={loading} style={{ width: '100%', backgroundColor: '#FF8C00', color: 'white', fontWeight: 'bold', padding: '12px 16px', borderRadius: '12px', border: 'none', cursor: 'pointer', fontSize: '14px', marginTop: '8px', opacity: loading ? 0.6 : 1 }} onMouseOver={(e) => !loading && (e.currentTarget.style.background = '#E67E00')} onMouseOut={(e) => (e.currentTarget.style.background = '#FF8C00')}>
+              <button type="submit" disabled={loading} style={{ width: '100%', minHeight: 48, backgroundColor: '#FF8C00', color: '#111827', fontWeight: 'bold', padding: '12px 16px', borderRadius: '12px', border: 'none', cursor: 'pointer', fontSize: '16px', marginTop: '8px', opacity: loading ? 0.6 : 1 }}>
                 {loading ? 'Creating Account...' : 'Create Account'}
               </button>
             </form>

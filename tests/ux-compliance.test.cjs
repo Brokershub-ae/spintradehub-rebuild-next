@@ -59,3 +59,20 @@ test('feed avoids automatic instructional toast and exposes accessible empty rec
   assert.match(feed, /feedEmptyState/);
   assert.match(feed, /Clear filters/);
 });
+
+test('registration fields are explicitly associated with labels and constraints', () => {
+  const signup = read('app/signup/page.tsx');
+  assert.match(signup, /htmlFor="signup-full-name"/);
+  assert.match(signup, /autoComplete="email"/);
+  assert.match(signup, /minLength=\{8\}/);
+  assert.match(signup, /role="alert"/);
+});
+
+test('chatbot formats semantic headings and tables and assessment is public', () => {
+  const chatbot = read('app/chatbot/page.tsx');
+  const formatter = read('components/ChatMessageContent.tsx');
+  assert.match(chatbot, /ChatMessageContent/);
+  assert.match(formatter, /<h2/);
+  assert.match(formatter, /<table>/);
+  assert.ok(fs.existsSync(path.join(root, 'app', 'assessment', 'page.tsx')));
+});

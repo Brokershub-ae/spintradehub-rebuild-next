@@ -6,6 +6,7 @@ import { getChatbotResponse } from '@/lib/chatbot-knowledge-base';
 import { isProductQuery, searchPostsForQuery, formatProductResults } from '@/lib/chatbot-product-search';
 import { FAQS } from '@/lib/faq-data';
 import Link from 'next/link';
+import ChatMessageContent from '@/components/ChatMessageContent';
 
 interface Message {
   id: number;
@@ -239,32 +240,13 @@ What would you like to find or learn today?`,
                 borderRadius: msg.role === 'user' ? '16px 16px 4px 16px' : '16px 16px 16px 4px',
                 backgroundColor: msg.role === 'user' ? '#0056D2' : 'white',
                 color: msg.role === 'user' ? 'white' : '#333',
-                fontSize: '13px', 
-                lineHeight: '1.6',
+                fontSize: '16px',
+                lineHeight: '1.55',
                 boxShadow: msg.role === 'user' ? '0 2px 6px rgba(0,86,210,0.2)' : '0 2px 8px rgba(0,0,0,0.1)',
                 whiteSpace: 'pre-line',
                 wordWrap: 'break-word'
               }}>
-                {/* Format bold text and markdown links */}
-                {msg.text.split('\n').map((line, i) => (
-                  <div key={i}>
-                    {line.split(/(\*\*.*?\*\*|\[.*?\]\(.*?\))/g).map((part, j) => {
-                      if (part.startsWith('**') && part.endsWith('**')) {
-                        return <strong key={j}>{part.slice(2, -2)}</strong>;
-                      }
-                      const linkMatch = part.match(/^\[(.*?)\]\((.*?)\)$/);
-                      if (linkMatch) {
-                        return (
-                          <a key={j} href={linkMatch[2]}
-                            style={{ color: '#0056D2', textDecoration: 'underline', fontWeight: '600' }}>
-                            {linkMatch[1]}
-                          </a>
-                        );
-                      }
-                      return <span key={j}>{part}</span>;
-                    })}
-                  </div>
-                ))}
+                <ChatMessageContent text={msg.text} />
               </div>
               <p style={{ fontSize: '10px', color: '#999', margin: '4px 4px 0', textAlign: msg.role === 'user' ? 'right' : 'left' }}>
                 {msg.time}
@@ -308,7 +290,7 @@ What would you like to find or learn today?`,
               padding: '11px 16px', 
               border: '2px solid #E0E0E0', 
               borderRadius: '28px', 
-              fontSize: '13px', 
+              fontSize: '16px',
               outline: 'none',
               transition: 'border-color 200ms',
               fontFamily: 'Inter, sans-serif'

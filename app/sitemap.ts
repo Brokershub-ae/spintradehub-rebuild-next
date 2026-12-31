@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = 'https://www.spintradehub.com';
   return [
-    '', '/feed', '/network', '/about', '/contact', '/features', '/brand-partners', '/faq', '/terms', '/compare',
+    '', '/feed', '/network', '/about', '/contact', '/features', '/brand-partners', '/faq', '/terms', '/compare', '/assessment',
   ].map(path => ({
     url: `${base}${path}`,
     changeFrequency: path === '/feed' ? 'daily' : 'weekly',

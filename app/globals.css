@@ -667,6 +667,138 @@ body[data-theme='dark'] [style*="color: #0f172a"] {
   margin: 0 auto 24px;
 }
 
+.chatMessageContent {
+  max-width: 72ch;
+  color: inherit;
+}
+
+.chatMessageContent h2,
+.chatMessageContent h3 {
+  margin: 0 0 10px;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.chatMessageContent h2 {
+  font-size: 20px;
+}
+
+.chatMessageContent h3 {
+  font-size: 17px;
+}
+
+.chatMessageContent p {
+  margin: 0 0 10px;
+}
+
+.chatMessageContent .chatBullet {
+  display: flex;
+  gap: 8px;
+}
+
+.chatMessageContent a {
+  color: #60a5fa;
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+.chatSpacer {
+  height: 4px;
+}
+
+.chatTableWrap {
+  overflow-x: auto;
+  margin: 8px 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.chatTableWrap table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  color: #0f172a;
+  background: white;
+  font-size: 14px;
+}
+
+.chatTableWrap th,
+.chatTableWrap td {
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.chatTableWrap th {
+  background: #eff6ff;
+  font-weight: 800;
+}
+
+.assessment-page {
+  min-height: 100vh;
+  padding: 32px 16px 100px;
+  background: #f4f7fb;
+  color: #0f172a;
+}
+
+.assessment-page > * {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.assessment-page header {
+  padding: 32px;
+  margin-top: 24px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #071d46, #075fc9);
+  color: white;
+}
+
+.assessment-page header p {
+  max-width: 72ch;
+}
+
+.assessment-page header h1 {
+  margin: 6px 0;
+  font-size: clamp(30px, 5vw, 52px);
+}
+
+.assessment-page section {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #dbe4ee;
+  border-radius: 18px;
+  background: white;
+}
+
+.assessment-table-wrap {
+  overflow-x: auto;
+}
+
+.assessment-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.assessment-table-wrap th,
+.assessment-table-wrap td {
+  padding: 14px;
+  border: 1px solid #dbe4ee;
+  text-align: left;
+  vertical-align: top;
+}
+
+.assessment-table-wrap thead th {
+  background: #eff6ff;
+}
+
+.assessment-external li {
+  margin: 8px 0;
+  line-height: 1.6;
+}
+
 .buying-assistant,
 .marketplace-pulse {
   overflow: hidden;
