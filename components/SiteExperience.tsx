@@ -44,6 +44,11 @@ export default function SiteExperience() {
   }, []);
 
   useEffect(() => {
+    if (language === 'en') {
+      document.documentElement.classList.remove('translated-ltr', 'translated-rtl');
+      document.body.classList.remove('translated-ltr', 'translated-rtl');
+      return;
+    }
     initializeGoogleTranslation();
     applyGoogleLanguage(language);
   }, [pathname, language]);
