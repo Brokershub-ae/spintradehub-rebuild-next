@@ -65,7 +65,7 @@ Scores describe implemented evidence, not certification by an external laborator
 - Profile rating is derived from reviews, not product count.
 - Rating errors render as unavailable rather than zero.
 - AI “what’s new” answers use verified local capability data.
-- Arabic selection is described as RTL layout, not a completed translation.
+- Translation uses a 40-language machine-translation layer with automatic RTL/LTR direction and persisted preference. Critical commercial/legal wording should remain verifiable in the original language.
 - USD display is described as indicative, not live exchange data.
 
 ## Verification commands

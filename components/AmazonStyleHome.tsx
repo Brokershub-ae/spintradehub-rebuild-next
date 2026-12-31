@@ -9,6 +9,7 @@ import { trackEvent } from '@/lib/web-analytics';
 import OfferSubscription from './OfferSubscription';
 import BuyingAssistant from './BuyingAssistant';
 import MarketplacePulse from './MarketplacePulse';
+import TranslateControl from './TranslateControl';
 import discoveryStyles from './HomepageExtras.module.css';
 
 const offerBanners = [
@@ -78,6 +79,7 @@ export default function HomeMarketplaceView() {
           </Link>
 
           <nav className={discoveryStyles.headerActions} aria-label="Utility navigation">
+            <TranslateControl />
             <Link className={discoveryStyles.headerLink} href="/contact">Contact</Link>
             <a
               className={discoveryStyles.headerLink}

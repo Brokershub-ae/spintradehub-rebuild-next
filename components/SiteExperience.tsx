@@ -6,6 +6,7 @@ import { readCompareProducts } from '@/lib/product-compare';
 import { readPreferences, savePreferences, type SiteCurrency, type SiteLanguage, type SiteTheme } from '@/lib/site-preferences';
 import { trackEvent } from '@/lib/web-analytics';
 import { usePathname } from 'next/navigation';
+import { applyGoogleLanguage, initializeGoogleTranslation, isRtlLanguage, setTranslationCookies, TRANSLATION_LANGUAGES } from '@/lib/translation';
 
 export default function SiteExperience() {
   const pathname = usePathname();
@@ -29,7 +30,8 @@ export default function SiteExperience() {
     setTheme(preferences.theme);
     setCurrency(preferences.currency);
     document.documentElement.lang = preferences.language;
-    document.documentElement.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = isRtlLanguage(preferences.language) ? 'rtl' : 'ltr';
+    setTranslationCookies(preferences.language);
     document.body.dataset.theme = preferences.theme;
     setCookieConsent(window.localStorage.getItem('sth-cookie-consent') === 'accepted');
     setCompareCount(readCompareProducts().length);
@@ -40,20 +42,28 @@ export default function SiteExperience() {
     return () => window.removeEventListener('sth:compare', updateCompare);
   }, []);
 
+  useEffect(() => {
+    initializeGoogleTranslation();
+    applyGoogleLanguage(language);
+  }, [pathname, language]);
+
   const update = (next: { language?: SiteLanguage; theme?: SiteTheme; currency?: SiteCurrency }) => {
     const preferences = { language: next.language ?? language, theme: next.theme ?? theme, currency: next.currency ?? currency };
     setLanguage(preferences.language);
     setTheme(preferences.theme);
     setCurrency(preferences.currency);
     document.documentElement.lang = preferences.language;
-    document.documentElement.dir = preferences.language === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.dir = isRtlLanguage(preferences.language) ? 'rtl' : 'ltr';
+    setTranslationCookies(preferences.language);
     document.body.dataset.theme = preferences.theme;
     savePreferences(preferences);
     trackEvent('preference_changed', JSON.stringify(preferences));
+    if (next.language && next.language !== language) window.setTimeout(() => window.location.reload(), 80);
   };
 
   return (
     <>
+      <div id="google_translate_host" aria-hidden="true" />
       {pathname !== '/create-post' && !isProductPage && <Link className="quick-quote-button" href="/create-post">＋ Quick quote</Link>}
       <button className="site-tools-button" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         ⚙️ <span>Display</span>
@@ -62,10 +72,9 @@ export default function SiteExperience() {
         <aside className="site-tools-panel" aria-label="Website preferences">
           <strong>Website preferences</strong>
           <label>
-            Interface direction
+            Website translation
             <select value={language} onChange={event => update({ language: event.target.value as SiteLanguage })}>
-              <option value="en">English / LTR</option>
-              <option value="ar">Arabic / RTL layout</option>
+              {TRANSLATION_LANGUAGES.map(option => <option key={option.code} value={option.code}>{option.label}</option>)}
             </select>
           </label>
           <label>

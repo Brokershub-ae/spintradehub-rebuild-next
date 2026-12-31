@@ -43,13 +43,13 @@ export const KNOWLEDGE_BASE: KnowledgeItem[] = [
 • Marketplace activity by category and location
 • Sticky search, persistent URL filters and Load More
 • Product image gallery, sharing and breadcrumbs
-• Dark mode, Arabic **RTL layout**, and AED/USD indicative display
+• Dark mode, 40-language website translation with RTL/LTR layout switching, and AED/USD indicative display
 • Installable PWA with offline shell
 • Quick Quote, offer subscription, cookie preferences and on-device analytics
 • Signed-in wishlist, inquiries, messaging, network, ratings, notifications and posting
 
 **Important current limits:**
-• Arabic currently changes interface direction; it is **not** a complete translated site.
+• Website translation uses automatic machine translation; legal, commercial and seller-entered wording should still be confirmed in the original language when accuracy is critical.
 • USD prices use an indicative conversion, not a live exchange-rate quote.
 • Verification, stock status and response-time badges appear only when real listing data provides them.
 • Sign-in is still required for posting, inquiries, wishlist, likes, reviews, orders and private messaging.

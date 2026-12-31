@@ -1,4 +1,8 @@
-export type SiteLanguage = 'en' | 'ar';
+export type SiteLanguage =
+  | 'en' | 'ar' | 'hi' | 'ur' | 'bn' | 'fa' | 'tr' | 'fr' | 'de' | 'es' | 'pt' | 'it'
+  | 'nl' | 'ru' | 'zh-CN' | 'zh-TW' | 'ja' | 'ko' | 'id' | 'vi' | 'th' | 'ms'
+  | 'ta' | 'te' | 'ml' | 'mr' | 'gu' | 'pa' | 'sw' | 'uk' | 'pl' | 'ro' | 'el'
+  | 'he' | 'cs' | 'sv' | 'no' | 'da' | 'fi' | 'hu';
 export type SiteTheme = 'light' | 'dark';
 export type SiteCurrency = 'AED' | 'USD';
 

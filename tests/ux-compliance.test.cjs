@@ -76,3 +76,14 @@ test('chatbot formats semantic headings and tables and assessment is public', ()
   assert.match(formatter, /<table>/);
   assert.ok(fs.existsSync(path.join(root, 'app', 'assessment', 'page.tsx')));
 });
+
+test('global translation control exposes forty languages and RTL support', () => {
+  const translation = read('lib/translation.ts');
+  const home = read('components/AmazonStyleHome.tsx');
+  const experience = read('components/SiteExperience.tsx');
+  assert.match(translation, /zh-CN/);
+  assert.match(translation, /isRtlLanguage/);
+  assert.match(translation, /initializeGoogleTranslation/);
+  assert.match(home, /<TranslateControl \/>/);
+  assert.match(experience, /google_translate_host/);
+});

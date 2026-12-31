@@ -45,7 +45,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: 'What languages are supported?',
-    a: 'The website currently provides an English interface plus an Arabic RTL layout preference. Complete Arabic translation and additional translated interfaces are not yet implemented.'
+    a: 'The Translate menu offers 40 website languages, including Arabic, Hindi, Urdu, Chinese, French and Spanish. RTL languages automatically switch layout direction. Translations are machine-generated, so confirm important commercial wording in the original language.'
   },
   {
     q: 'Can I use SpinTradeHub on mobile?',
