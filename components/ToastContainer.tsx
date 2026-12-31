@@ -65,15 +65,23 @@ export function ToastContainer() {
             </p>
           </div>
           <button
+            type="button"
+            aria-label="Dismiss notification"
             onClick={() => removeToast(toast.id)}
             style={{
+              width: '44px',
+              height: '44px',
+              flexShrink: 0,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               background: 'none',
               border: 'none',
               color: 'white',
               cursor: 'pointer',
               fontSize: '16px',
               padding: 0,
-              marginTop: '2px',
+              marginTop: '-10px',
             }}
           >
             ✕

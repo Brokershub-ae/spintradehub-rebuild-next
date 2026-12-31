@@ -38,7 +38,9 @@ export default function HomeDiscovery({ afterProducts }: { afterProducts?: React
           <h2 id="latest-products-heading">Latest products</h2>
           <Link href="/feed">View all products →</Link>
         </div>
-        {loading ? <p role="status">Loading latest products...</p> :
+        {loading ? <div className={styles.productSkeletons} role="status" aria-label="Loading latest products">
+          {Array.from({ length: 3 }, (_, index) => <div key={index} className={styles.productSkeleton}><span /><span /><span /></div>)}
+        </div> :
           loadError ? <p role="alert">Unable to load products. Please refresh to try again.</p> :
           products.length === 0 ? <p>No products available yet. <Link href="/create-post">Be the first to list a product.</Link></p> :
           <div className={styles.carousel}>

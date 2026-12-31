@@ -47,7 +47,6 @@ function FeedPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const selectedBrand = searchParams.get('brand')?.trim() || '';
-  const hasShownFeedToastRef = useRef(false);
   const selectedCondition = searchParams.get('condition') || '';
   const selectedSupplier = searchParams.get('supplier') || '';
   const [maxMinimumOrder, setMaxMinimumOrder] = useState('');
@@ -170,22 +169,6 @@ function FeedPageContent() {
       setSearchQuery('');
     }
   }, [searchParams]);
-
-  useEffect(() => {
-    if (!hasShownFeedToastRef.current) {
-      hasShownFeedToastRef.current = true;
-      const timer = window.setTimeout(() => {
-        addToast({
-          type: 'info',
-          title: 'Marketplace tip',
-          message: 'Use filters, categories, and country options to quickly narrow your search.',
-          duration: 4200,
-        });
-      }, 900);
-
-      return () => window.clearTimeout(timer);
-    }
-  }, [addToast]);
 
   useEffect(() => {
     if (!user?.uid) {
@@ -631,8 +614,16 @@ function FeedPageContent() {
 
   if (authLoading || loading) {
     return (
-      <div style={{ backgroundColor: '#F5F5F5', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div>Loading...</div>
+      <div className="feedPage" style={{ minHeight: '100vh', padding: 16 }}>
+        <div className="feedLoadingHeader" aria-hidden="true" />
+        <div className="feedSkeletonGrid" role="status" aria-label="Loading marketplace products">
+          {Array.from({ length: 6 }, (_, index) => <div className="feedSkeletonCard" key={index}>
+            <div className="feedSkeletonImage" />
+            <div className="feedSkeletonLine long" />
+            <div className="feedSkeletonLine" />
+            <div className="feedSkeletonLine short" />
+          </div>)}
+        </div>
       </div>
     );
   }
@@ -709,6 +700,13 @@ function FeedPageContent() {
         </aside>
 
         <div className="feedMain">
+          <div className="feedResultsHeading">
+            <div>
+              <p className="feedEyebrow">Industrial marketplace</p>
+              <h1>Products and supplier listings</h1>
+            </div>
+            <p aria-live="polite">{filteredProducts.length} {filteredProducts.length === 1 ? 'result' : 'results'}</p>
+          </div>
           <div className="feedSearchShell">
             <div className="feedSearchRow">
               <input type="search" aria-label="Search products, brands or part numbers" placeholder="Product, brand or part number..." value={searchQuery} onChange={(e) => {
@@ -1008,6 +1006,46 @@ function FeedPageContent() {
             linear-gradient(180deg, #f7faff, #edf3f9);
           color: #0f172a;
         }
+        .feedLoadingHeader,
+        .feedSkeletonCard,
+        .feedSkeletonLine,
+        .feedSkeletonImage {
+          background: linear-gradient(90deg, #e2e8f0, #f8fafc, #e2e8f0);
+          background-size: 200% 100%;
+          animation: feedShimmer 1.25s infinite linear;
+        }
+        .feedLoadingHeader {
+          height: 96px;
+          margin-bottom: 20px;
+          border-radius: 18px;
+        }
+        .feedSkeletonGrid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+          gap: 16px;
+        }
+        .feedSkeletonCard {
+          height: 360px;
+          padding: 14px;
+          border-radius: 16px;
+          background: white;
+          animation: none;
+        }
+        .feedSkeletonImage {
+          height: 180px;
+          border-radius: 10px;
+        }
+        .feedSkeletonLine {
+          height: 14px;
+          margin-top: 14px;
+          border-radius: 999px;
+        }
+        .feedSkeletonLine.long { width: 92%; }
+        .feedSkeletonLine.short { width: 55%; }
+        @keyframes feedShimmer {
+          from { background-position: 200% 0; }
+          to { background-position: -200% 0; }
+        }
         .feedHeader {
           position: sticky;
           top: 0;
@@ -1043,6 +1081,38 @@ function FeedPageContent() {
         .feedMain {
           flex: 1;
           min-width: 0;
+        }
+        .feedResultsHeading {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 14px;
+        }
+        .feedResultsHeading h1 {
+          margin: 0;
+          color: #0f172a;
+          font-size: clamp(24px, 3vw, 34px);
+          line-height: 1.15;
+          letter-spacing: -0.025em;
+        }
+        .feedResultsHeading > p {
+          margin: 0;
+          padding: 8px 12px;
+          border: 1px solid #bfdbfe;
+          border-radius: 999px;
+          background: #eff6ff;
+          color: #0056d2;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .feedEyebrow {
+          margin: 0 0 4px;
+          color: #0056d2;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.09em;
+          text-transform: uppercase;
         }
         .feedProducts {
           display: grid;
@@ -1222,6 +1292,10 @@ function FeedPageContent() {
           }
           .feedViewToggle button {
             flex: 1;
+          }
+          .feedResultsHeading {
+            align-items: flex-start;
+            flex-direction: column;
           }
         }
         @keyframes fadeInUp {

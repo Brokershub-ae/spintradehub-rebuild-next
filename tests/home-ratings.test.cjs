@@ -425,8 +425,7 @@ test('profile rating comes from reviews, not product count, and reports failures
       },
     });
     harness.render();
-    harness.effects[0]();
-    harness.effects[1]();
+    harness.effects.forEach(effect => effect?.());
     await new Promise(setImmediate);
     harness.setters[0]('reviews');
     const text = textContent(harness.render());

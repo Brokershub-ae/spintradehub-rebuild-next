@@ -8,6 +8,7 @@ import { listenToUserConnections } from '@/lib/realtime-sync';
 import Link from 'next/link';
 import ProductPhotosPicker from '@/components/ProductPhotosPicker';
 import { getProductImages } from '@/lib/product-details';
+import { reviewService } from '@/lib/firebase-reviews';
 
 // Quick Action Button Component
 function QuickActionButton({ href, icon, label }: { href: string; icon: string; label: string }) {
@@ -54,6 +55,9 @@ export default function ProfilePage() {
   const [tempData, setTempData] = useState(profileData);
   const [userProducts, setUserProducts] = useState<any[]>([]);
   const [connections, setConnections] = useState<any[]>([]);
+  const [userRating, setUserRating] = useState(0);
+  const [userReviewCount, setUserReviewCount] = useState(0);
+  const [ratingError, setRatingError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [photoUploading, setPhotoUploading] = useState(false);
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
@@ -119,6 +123,16 @@ export default function ProfilePage() {
       // Fetch user's products from Firestore
       const products = await productService.getPostsByCreator(user!.uid);
       setUserProducts(products);
+
+      try {
+        const rating = await reviewService.getUserAverageRating(user!.uid);
+        setUserRating(rating.avg);
+        setUserReviewCount(rating.count);
+        setRatingError(false);
+      } catch (error) {
+        console.error('Unable to load profile rating:', error);
+        setRatingError(true);
+      }
 
       // Note: connections are now handled by real-time listener above
     } catch (error) {
@@ -249,7 +263,6 @@ export default function ProfilePage() {
     return null;
   }
 
-  const userRating = userProducts.length > 0 ? 4.8 : 0;
   const totalConnections = connections.length;
 
   return (
@@ -336,8 +349,8 @@ export default function ProfilePage() {
             {[
               { label: 'Products', value: userProducts.length.toString(), icon: '📦' },
               { label: 'Connections', value: totalConnections.toString(), icon: '🤝' },
-              { label: 'Rating', value: userRating.toFixed(1), icon: '⭐' },
-              { label: 'Reviews', value: '0', icon: '📝' },
+              { label: 'Rating', value: ratingError ? 'Unavailable' : userRating.toFixed(1), icon: '⭐' },
+              { label: 'Reviews', value: ratingError ? 'Unavailable' : userReviewCount.toString(), icon: '📝' },
             ].map((stat, i) => (
               <div key={i} style={{ backgroundColor: '#F5F5F5', padding: '16px', borderRadius: '12px', textAlign: 'center' }}>
                 <div style={{ fontSize: '24px', marginBottom: '4px' }}>{stat.icon}</div>
@@ -778,15 +791,15 @@ export default function ProfilePage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
                   <span style={{ fontSize: '28px' }}>⭐</span>
                   <div>
-                    <p style={{ fontSize: '20px', fontWeight: 'bold', color: '#333', margin: 0 }}>{userRating.toFixed(1)}/5.0</p>
-                    <p style={{ fontSize: '11px', color: '#999', margin: '2px 0 0 0' }}>Based on {userProducts.length} products</p>
+                    <p style={{ fontSize: '20px', fontWeight: 'bold', color: '#333', margin: 0 }}>{ratingError ? 'Unavailable' : `${userRating.toFixed(1)}/5.0`}</p>
+                    <p style={{ fontSize: '11px', color: '#999', margin: '2px 0 0 0' }}>{ratingError ? 'Unable to load your rating' : `Based on ${userReviewCount} reviews`}</p>
                   </div>
                 </div>
               </div>
               <div style={{ textAlign: 'center', padding: '40px 20px', color: '#999' }}>
                 <p style={{ fontSize: '48px', margin: '0 0 16px 0' }}>📝</p>
-                <p style={{ fontSize: '14px', margin: 0 }}>No reviews yet</p>
-                <p style={{ fontSize: '12px', margin: '8px 0 0 0', color: '#CCC' }}>Reviews will appear when customers purchase from you</p>
+                <p style={{ fontSize: '14px', margin: 0 }}>{ratingError ? 'Rating unavailable' : userReviewCount > 0 ? `${userReviewCount} reviews received` : 'No reviews yet'}</p>
+                <p style={{ fontSize: '12px', margin: '8px 0 0 0', color: '#CCC' }}>{ratingError ? 'Please refresh to try again' : 'Reviews are based on customer feedback, not product count.'}</p>
               </div>
             </div>
           )}
