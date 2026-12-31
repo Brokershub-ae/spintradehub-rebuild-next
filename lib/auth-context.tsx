@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { User, onAuthStateChanged, signOut } from 'firebase/auth';
-import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestore';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { auth, db } from './firebase';
 import { syncAuthUsersToFirestore } from './firebase-sync-utils';
 import { initializeRealtimeSync, stopAllListeners } from './realtime-sync';
@@ -61,8 +61,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const messagesQuery = query(
       collection(db, 'messages'),
-      where('receiverId', '==', user.uid),
-      orderBy('timestamp', 'desc')
+      where('receiverId', '==', user.uid)
     );
 
     const unsubscribeMessages = onSnapshot(messagesQuery, (snapshot) => {
