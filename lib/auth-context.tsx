@@ -58,6 +58,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     if (!user?.uid || !db) return;
+    let receivedInitialSnapshot = false;
+    lastMessageIdsRef.current.clear();
 
     const messagesQuery = query(
       collection(db, 'messages'),
@@ -65,6 +67,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     const unsubscribeMessages = onSnapshot(messagesQuery, (snapshot) => {
+      if (!receivedInitialSnapshot) {
+        receivedInitialSnapshot = true;
+        return;
+      }
+
       snapshot.docChanges().forEach((change) => {
         if (change.type !== 'added') return;
 
@@ -77,11 +84,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (message.senderId === user.uid) return;
 
         const senderName = message.senderName || 'Someone';
+        const messagePreview = String(message.text || 'Sent you a new message').trim();
         addToast({
           type: 'info',
-          title: 'New message received',
-          message: `${senderName}: ${message.text || 'Sent you a new message'}`,
-          duration: 5000,
+          title: 'New message',
+          message: `${senderName}: ${messagePreview.slice(0, 90)}${messagePreview.length > 90 ? '…' : ''}`,
+          duration: 3500,
         });
       });
     });

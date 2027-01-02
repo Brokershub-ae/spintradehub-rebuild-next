@@ -34,7 +34,7 @@ export function ToastContainer() {
         display: 'flex',
         flexDirection: 'column',
         gap: '10px',
-        maxWidth: '400px',
+        width: 'min(360px, calc(100vw - 24px))',
       }}
     >
       {toasts.map((toast) => (
@@ -51,6 +51,7 @@ export function ToastContainer() {
             alignItems: 'flex-start',
             animation: 'slideInUp 300ms ease-out',
             fontFamily: 'Inter, sans-serif',
+            border: '1px solid rgba(255,255,255,0.25)',
           }}
         >
           <span style={{ fontSize: '18px', minWidth: '24px', marginTop: '2px' }}>
@@ -60,7 +61,7 @@ export function ToastContainer() {
             <p style={{ margin: '0 0 4px 0', fontWeight: '600', fontSize: '14px' }}>
               {toast.title}
             </p>
-            <p style={{ margin: 0, fontSize: '13px', opacity: 0.95 }}>
+            <p style={{ margin: 0, fontSize: '13px', opacity: 0.95, lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
               {toast.message}
             </p>
           </div>

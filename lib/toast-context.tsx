@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const id = Math.random().toString(36).substr(2, 9);
     const newToast = { ...toast, id };
     
-    setToasts((prev) => [...prev, newToast]);
+    setToasts(() => [newToast]);
 
     // Auto-remove after duration
     const duration = toast.duration || 4000;

@@ -129,3 +129,15 @@ test('public mutation forms use server-verified Cloudflare Turnstile', () => {
   assert.match(login, /\/api\/turnstile\/verify/);
   assert.match(signup, /\/api\/turnstile\/verify/);
 });
+
+test('message notifications skip historical replay and remain compact', () => {
+  const auth = read('lib/auth-context.tsx');
+  const toastContext = read('lib/toast-context.tsx');
+  const toastContainer = read('components/ToastContainer.tsx');
+  assert.match(auth, /receivedInitialSnapshot = false/);
+  assert.match(auth, /if \(!receivedInitialSnapshot\)/);
+  assert.match(auth, /messagePreview\.slice\(0, 90\)/);
+  assert.match(auth, /duration: 3500/);
+  assert.match(toastContext, /setToasts\(\(\) => \[newToast\]\)/);
+  assert.match(toastContainer, /WebkitLineClamp: 2/);
+});
